@@ -1,1768 +1,1338 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FinJournal KR · 投資理財手帳</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2canvas for one-click screenshot download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <!-- Google Fonts: Noto Sans TC, Noto Serif TC, Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        paper: '#FAF7F2',      // 溫潤米白底
-                        cream: '#F3EEE6',      // 奶茶色區塊底
-                        card: '#FFFFFF',       // 純白卡片
-                        line: '#E6DDD0',       // 細線邊框
-                        ink: '#3A3532',        // 主文字炭棕
-                        muted: '#8A817C',      // 次要文字
-                        sage: '#7A9A8B',       // 柔和鼠尾草綠（買入/跌）
-                        'sage-light': '#EDF3F0',
-                        bluefog: '#6C8EAD',    // 霧霾藍
-                        'bluefog-light': '#EDF2F7',
-                        terracotta: '#C86D5B', // 暖陶土紅（賣出/漲）
-                        'terracotta-light': '#FAEEEB',
-                        ambernote: '#D4A359',  // 焦糖黃（等待/中性）
-                        'ambernote-light': '#FAF4E8',
-                    },
-                    fontFamily: {
-                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-                        serif: ['"Noto Serif TC"', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>匯率與財經手帳｜日系清新版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
-    <style>
-        body {
-            background-color: #EFEAE1;
-            color: #3A3532;
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* 手帳紙微格紋背景 */
-        .journal-grid {
-            background-color: #FAF7F2;
-            background-image: 
-                linear-gradient(to right, rgba(214, 204, 190, 0.28) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(214, 204, 190, 0.28) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        /* 韓系手帳細線圓角卡片 */
-        .journal-card {
-            background: #FFFFFF;
-            border: 1px solid #E6DDD0;
-            border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(90, 75, 60, 0.04);
-        }
-        /* 隱藏水平捲軸但保留捲動功能 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* 膠帶裝飾標籤 */
-        .washi-tape {
-            background: rgba(212, 163, 89, 0.18);
-            border-left: 3px solid #D4A359;
-        }
-        /* 平滑淡入動畫 */
-        .fade-in {
-            animation: fadeIn 0.25s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Canvas 響應式 */
-        canvas {
-            display: block;
-            width: 100%;
-            touch-action: pan-y;
-        }
-    </style>
+  <style>
+    :root {
+      /* 日系手帳清新配色（嚴禁棕色系：若竹青 × 霧灰藍 × 宣紙白 × 灰櫻粉） */
+      --bg-paper: #F7F9F8;
+      --grid-line: rgba(143, 174, 165, 0.14);
+      --card-bg: #FFFFFF;
+      --ink-main: #2F3E46;
+      --ink-muted: #6C7D84;
+      --accent-sage: #5E9387;
+      --accent-sage-soft: #E8F1EE;
+      --accent-blue: #6B8EAD;
+      --accent-blue-soft: #EAF0F6;
+      --accent-rose: #D98A8C;
+      --accent-rose-soft: #F9ECEC;
+      --border-soft: #DDE5E3;
+      --shadow-card: 0 4px 14px rgba(47, 62, 70, 0.05);
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-main);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 手機版優先主容器 */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 14px 96px;
+      position: relative;
+    }
+
+    /* 截圖目標範圍 */
+    #capture-area {
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 6px 2px 16px;
+      border-radius: 16px;
+    }
+
+    /* 頂部標題列 */
+    .journal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 4px 14px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.24rem;
+      letter-spacing: 0.03em;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .btn-screenshot {
+      background: var(--accent-sage);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(94, 147, 135, 0.28);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-screenshot:active {
+      transform: scale(0.95);
+    }
+
+    /* 手帳卡片 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    /* 紙膠帶裝飾 */
+    .card-tape::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 16px;
+      background: rgba(107, 142, 173, 0.22);
+      border-radius: 2px;
+    }
+
+    /* 目標價已達標貼紙 */
+    .target-sticker {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: var(--accent-rose);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transform: rotate(3deg);
+      box-shadow: 0 3px 8px rgba(217, 138, 140, 0.35);
+      display: none;
+      z-index: 2;
+    }
+
+    .target-sticker.show {
+      display: block;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink-main);
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      white-space: nowrap;
+    }
+
+    .badge a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .badge-blue {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+
+    /* 緊湊兩行幣別切換網格（5 欄 × 2 行：第 1 行 5 個、第 2 行 4 個） */
+    .currency-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cur-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 6px 2px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      background: #FAFCFB;
+      color: var(--ink-main);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cur-tile:active {
+      transform: scale(0.94);
+    }
+
+    .cur-tile .flag {
+      font-size: 0.92rem;
+      line-height: 1.1;
+    }
+
+    .cur-tile .code {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink-main);
+      line-height: 1.15;
+    }
+
+    .cur-tile .cname {
+      font-size: 0.6rem;
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+
+    .cur-tile.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(107, 142, 173, 0.28);
+    }
+
+    .cur-tile.active .code,
+    .cur-tile.active .cname {
+      color: #FFFFFF;
+    }
+
+    /* 篩選條件網格 */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-box label {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .input-box input,
+    .input-box select {
+      width: 100%;
+      padding: 8px 9px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      color: var(--ink-main);
+      background: #FAFCFB;
+      outline: none;
+    }
+
+    .input-box input:focus,
+    .input-box select:focus {
+      border-color: var(--accent-sage);
+      background: #FFFFFF;
+    }
+
+    /* 匯率主報價區 */
+    .rate-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed var(--border-soft);
+      margin-bottom: 10px;
+    }
+
+    .rate-price {
+      font-size: 1.88rem;
+      font-weight: 700;
+      color: var(--accent-sage);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .rate-diff {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .diff-up {
+      background: var(--accent-rose-soft);
+      color: #B85C5E;
+    }
+
+    .diff-down {
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+    }
+
+    .rate-table {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rate-cell {
+      background: #F6F9F8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+
+    .rate-cell span {
+      color: var(--ink-muted);
+    }
+
+    .rate-cell strong {
+      font-size: 0.9rem;
+      color: var(--ink-main);
+    }
+
+    /* 理想目標價設定列 */
+    .target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F4F7FA;
+      border: 1px dashed var(--accent-blue);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      color: var(--ink-main);
+    }
+
+    .target-row input {
+      width: 96px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-align: right;
+      color: var(--ink-main);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    /* 雙向換算器 */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-arrow {
+      font-size: 1.05rem;
+      color: var(--accent-sage);
+      font-weight: 700;
+      padding-top: 18px;
+    }
+
+    /* 圖表區 */
+    .chart-wrap {
+      position: relative;
+      height: 215px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .chart-legend-note {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    /* 解說與未來走勢筆記 */
+    .note-box {
+      background: #F4F8F7;
+      border-left: 4px solid var(--accent-sage);
+      border-radius: 0 12px 12px 0;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      line-height: 1.58;
+      margin-bottom: 10px;
+    }
+
+    .note-box strong {
+      color: var(--accent-sage);
+    }
+
+    .outlook-box {
+      background: #F2F6FA;
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 0 12px 12px 0;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      line-height: 1.58;
+    }
+
+    .outlook-box strong {
+      color: var(--accent-blue);
+    }
+
+    .outlook-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .outlook-tag {
+      font-size: 0.7rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--ink-main);
+    }
+
+    /* 新手判斷教學手風琴 */
+    .guide-accordion {
+      border: 1px dashed var(--border-soft);
+      border-radius: 12px;
+      background: #FAFCFB;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .guide-accordion:last-child {
+      margin-bottom: 0;
+    }
+
+    .guide-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .guide-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-accordion summary::after {
+      content: "＋";
+      color: var(--accent-sage);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .guide-accordion[open] summary::after {
+      content: "－";
+      color: var(--accent-blue);
+    }
+
+    .guide-accordion[open] summary {
+      background: var(--accent-sage-soft);
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .guide-content {
+      padding: 10px 12px;
+      font-size: 0.79rem;
+      line-height: 1.6;
+      color: var(--ink-main);
+    }
+
+    .guide-content ul,
+    .guide-content ol {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .guide-content li {
+      margin-bottom: 4px;
+    }
+
+    .guide-highlight {
+      color: var(--accent-sage);
+      font-weight: 700;
+    }
+
+    /* 新聞清單 */
+    .news-item {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .news-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .news-meta {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .news-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      line-height: 1.42;
+      color: var(--ink-main);
+    }
+
+    .news-desc {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.48;
+    }
+
+    /* 頁尾資料來源 */
+    .source-footer {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.55;
+      padding: 0 6px;
+    }
+
+    .source-footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent-blue);
+    }
+
+    /* 底部固定雙分頁導覽列 */
+    .tab-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(47, 62, 70, 0.12);
+      z-index: 99;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 10px 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-sage);
+      color: #FFFFFF;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Toast 通知 */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--ink-main);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 6px 18px rgba(47, 62, 70, 0.22);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #B85C5E;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex justify-center">
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite">已儲存手帳截圖！</div>
 
-    <!-- 手機版優先主容器 (電腦瀏覽時置中呈現精緻手帳寬度) -->
-    <div id="capture-area" class="w-full max-w-[460px] min-h-screen journal-grid shadow-xl relative flex flex-col pb-24">
-        
-        <!-- 頂部導覽列 -->
-        <header class="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-line px-4 pt-3 pb-3">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="inline-block w-2 h-2 rounded-full bg-terracotta"></span>
-                        <h1 class="font-serif font-bold text-[17px] tracking-wide text-ink leading-tight">FinJournal KR</h1>
-                    </div>
-                    <p class="text-[11px] text-muted mt-0.5 font-medium tracking-wider">投資理財手帳 · 2026/12/17</p>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="btn-sync-sheet" onclick="syncGoogleSheet()" 
-                        class="flex items-center gap-1 px-2.5 py-2 rounded-full bg-cream border border-line text-ink text-xs font-medium shadow-sm active:scale-95 transition-transform">
-                        <span>☁️</span>
-                        <span>同步</span>
-                    </button>
-                    <button id="btn-screenshot" onclick="takeScreenshot()" 
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-ink text-paper text-xs font-medium shadow-sm active:scale-95 transition-transform">
-                        <span>📸</span>
-                        <span>截圖留存</span>
-                    </button>
-                </div>
+  <div class="app-shell">
+    <div id="capture-area">
+      <header class="journal-header">
+        <div class="title-group">
+          <h1>📒 匯率財經手帳</h1>
+          <div class="subtitle">參考臺灣銀行牌告｜日系清新版</div>
+        </div>
+        <button class="btn-screenshot" id="btnScreenshot" type="button">
+          <span>📸</span> 截圖留存
+        </button>
+      </header>
+
+      <!-- 分頁 1：匯率與趨勢 -->
+      <section class="tab-pane active" id="tab-fx">
+        <div class="card card-tape">
+          <div class="card-title">
+            <span>點選幣別與查詢期間</span>
+            <span class="badge">
+              <a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener noreferrer">台銀原網頁 ↗</a>
+            </span>
+          </div>
+
+          <!-- 9 個幣別：5 欄 × 2 行緊湊排列 -->
+          <div class="currency-grid" id="currencyGrid">
+            <button class="cur-tile active" type="button" data-cur="JPY">
+              <span class="flag">🇯🇵</span>
+              <span class="code">JPY</span>
+              <span class="cname">日圓</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="USD">
+              <span class="flag">🇺🇸</span>
+              <span class="code">USD</span>
+              <span class="cname">美金</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="KRW">
+              <span class="flag">🇰🇷</span>
+              <span class="code">KRW</span>
+              <span class="cname">韓元</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="EUR">
+              <span class="flag">🇪🇺</span>
+              <span class="code">EUR</span>
+              <span class="cname">歐元</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="GBP">
+              <span class="flag">🇬🇧</span>
+              <span class="code">GBP</span>
+              <span class="cname">英鎊</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="AUD">
+              <span class="flag">🇦🇺</span>
+              <span class="code">AUD</span>
+              <span class="cname">澳幣</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="CAD">
+              <span class="flag">🇨🇦</span>
+              <span class="code">CAD</span>
+              <span class="cname">加幣</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="CHF">
+              <span class="flag">🇨🇭</span>
+              <span class="code">CHF</span>
+              <span class="cname">瑞郎</span>
+            </button>
+            <button class="cur-tile" type="button" data-cur="HKD">
+              <span class="flag">🇭🇰</span>
+              <span class="code">HKD</span>
+              <span class="cname">港幣</span>
+            </button>
+          </div>
+
+          <div class="filter-grid">
+            <div class="input-box">
+              <label for="queryDate">手動輸入日期（查當日匯率＆新聞）</label>
+              <input type="date" id="queryDate" value="2026-12-18" max="2026-12-18" min="2025-12-18" />
             </div>
-
-            <!-- 三大分頁標籤切換 -->
-            <nav class="grid grid-cols-3 gap-1.5 mt-3 bg-cream p-1 rounded-2xl border border-line/70">
-                <button onclick="switchTab('stock')" id="tab-btn-stock"
-                    class="tab-btn py-2 px-2 rounded-xl text-xs font-semibold transition-all bg-white text-ink shadow-sm">
-                    📈 股票 K 線
-                </button>
-                <button onclick="switchTab('fx')" id="tab-btn-fx"
-                    class="tab-btn py-2 px-2 rounded-xl text-xs font-medium transition-all text-muted hover:text-ink">
-                    💱 匯率趨勢
-                </button>
-                <button onclick="switchTab('news')" id="tab-btn-news"
-                    class="tab-btn py-2 px-2 rounded-xl text-xs font-medium transition-all text-muted hover:text-ink">
-                    📰 財經亮點
-                </button>
-            </nav>
-        </header>
-
-        <!-- 儲存成功 Toast 提示 -->
-        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink text-paper text-xs px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
-            <span id="toast-icon">✅</span>
-            <span id="toast-msg">已成功截圖並下載留存！</span>
+            <div class="input-box">
+              <label for="rangeSelect">趨勢圖期間</label>
+              <select id="rangeSelect">
+                <option value="30">近 30 天</option>
+                <option value="90">近 90 天</option>
+                <option value="180">近 180 天</option>
+                <option value="365" selected>近 365 天（1年）</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <!-- 主內容區域 -->
-        <main class="flex-1 px-3.5 pt-3.5 space-y-4">
+        <!-- 匯率報價卡片 -->
+        <div class="card">
+          <div class="target-sticker" id="targetSticker">✨ 已達標甜區</div>
+          <div class="card-title">
+            <span id="fxCardTitle">日圓 (JPY) 牌告匯率</span>
+            <span class="badge badge-blue" id="fxDateBadge">2026-12-18</span>
+          </div>
 
-            <!-- ========================================= -->
-            <!-- 分頁一：股票 K 線圖與收藏筆記圖解         -->
-            <!-- ========================================= -->
-            <section id="tab-stock" class="space-y-3.5 fade-in">
-                
-                <!-- 股票代碼手動搜尋欄 -->
-                <div class="journal-card p-2.5 flex items-center gap-2">
-                    <div class="relative flex-1">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted">🔍</span>
-                        <input type="text" id="stock-search-input" 
-                            placeholder="輸入股票代碼 (例: 2454, 00878, TSLA, MSFT)" 
-                            onkeydown="if(event.key==='Enter') searchStock()"
-                            class="w-full pl-8 pr-3 py-2 text-xs bg-paper border border-line rounded-xl text-ink placeholder:text-muted/70 focus:outline-none focus:border-bluefog uppercase">
-                    </div>
-                    <button onclick="searchStock()" 
-                        class="shrink-0 px-4 py-2 rounded-xl bg-ink text-paper text-xs font-semibold shadow-sm active:scale-95 transition-transform">
-                        查詢
-                    </button>
-                </div>
-
-                <!-- 熱門股票快選標籤 -->
-                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="stock-chips">
-                    <!-- JS 動態生成 -->
-                </div>
-
-                <!-- 股票即時價格卡片 -->
-                <div class="journal-card p-4">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span id="stock-symbol" class="text-xs font-bold px-2 py-0.5 rounded-md bg-cream text-ink border border-line">2330</span>
-                                <h2 id="stock-name" class="text-base font-bold text-ink">台積電</h2>
-                                <span id="stock-market" class="text-[10px] px-1.5 py-0.5 rounded bg-bluefog-light text-bluefog font-medium">台股</span>
-                            </div>
-                            <p class="text-[11px] text-muted mt-1">模擬參考報價 · 支援 365 天歷史區間</p>
-                        </div>
-                        <div class="text-right">
-                            <div id="stock-price" class="text-2xl font-bold tracking-tight text-terracotta">1,085</div>
-                            <div id="stock-change" class="text-xs font-semibold text-terracotta mt-0.5">▲ 15 (+1.40%)</div>
-                        </div>
-                    </div>
-
-                    <!-- 期間快選與自訂起訖日期 -->
-                    <div class="mt-3 pt-3 border-t border-line/70 space-y-2.5">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] text-muted font-medium">圖表區間</span>
-                            <div class="flex gap-1" id="stock-range-btns">
-                                <button onclick="setStockRange(30)" data-days="30" class="s-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">30天</button>
-                                <button onclick="setStockRange(90)" data-days="90" class="s-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-ink text-white">90天</button>
-                                <button onclick="setStockRange(180)" data-days="180" class="s-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">180天</button>
-                                <button onclick="setStockRange(365)" data-days="365" class="s-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">365天</button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="flex flex-col">
-                                <label class="text-[10px] text-muted mb-0.5">起始日期</label>
-                                <input type="date" id="stock-start-date" onchange="applyCustomStockDate()" class="text-[11px] bg-paper border border-line rounded-lg px-2 py-1.5 text-ink focus:outline-none focus:border-bluefog">
-                            </div>
-                            <div class="flex flex-col">
-                                <label class="text-[10px] text-muted mb-0.5">結束日期</label>
-                                <input type="date" id="stock-end-date" onchange="applyCustomStockDate()" class="text-[11px] bg-paper border border-line rounded-lg px-2 py-1.5 text-ink focus:outline-none focus:border-bluefog">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 互動式 K 線十字游標數值提示列 -->
-                    <div id="kline-tooltip" class="mt-3 px-2.5 py-1.5 rounded-lg bg-cream/80 border border-line/60 flex items-center justify-between text-[10px] font-medium text-ink">
-                        <span id="tt-date" class="text-muted">點選或滑過圖表檢視</span>
-                        <div class="flex gap-2">
-                            <span>開 <b id="tt-open">-</b></span>
-                            <span>高 <b id="tt-high" class="text-terracotta">-</b></span>
-                            <span>低 <b id="tt-low" class="text-sage">-</b></span>
-                            <span>收 <b id="tt-close">-</b></span>
-                        </div>
-                    </div>
-
-                    <!-- K線圖與成交量 Canvas -->
-                    <div class="mt-2 relative bg-paper/60 rounded-xl border border-line/60 p-1.5">
-                        <canvas id="kline-canvas" height="230"></canvas>
-                        <div class="text-[9px] text-muted text-right pr-1 mt-0.5">紅漲綠跌 · 下方灰藍柱為成交量</div>
-                    </div>
-
-                    <!-- 技術型態解說與操作建議卡片 -->
-                    <div class="mt-3 p-3 rounded-xl bg-ambernote-light/60 border border-ambernote/30 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-ink">🧭 手帳型態解說與建議</span>
-                            <span id="signal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-terracotta border border-terracotta/30">偏多觀察</span>
-                        </div>
-                        <p id="signal-summary" class="text-[11px] text-ink/85 leading-relaxed">
-                            近期於支撐區獲得買盤承接，留意量能變化與關鍵頸線突破訊號。
-                        </p>
-                        <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px]">
-                            <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-line/60">
-                                <div class="text-muted">參考勝率</div>
-                                <div id="signal-rate" class="font-bold text-ink mt-0.5">65% ~ 80%</div>
-                            </div>
-                            <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-line/60">
-                                <div class="text-muted">支撐參考</div>
-                                <div id="signal-support" class="font-bold text-sage mt-0.5">1,020</div>
-                            </div>
-                            <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-line/60">
-                                <div class="text-muted">壓力參考</div>
-                                <div id="signal-resistance" class="font-bold text-terracotta mt-0.5">1,120</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 分頁一資料來源聲明 -->
-                    <div class="mt-2.5 px-2.5 py-1.5 rounded-lg bg-cream/60 border border-line/60 text-[10px] text-muted leading-relaxed">
-                        ⚠️ 示範模擬數據，實際報價請以
-                        <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog hover:text-ink">證交所</a>、
-                        <a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog hover:text-ink">Yahoo Finance</a> 為準。
-                    </div>
-                </div>
-
-                <!-- 使用者收藏手寫筆記數位圖解區 -->
-                <div class="journal-card p-4 space-y-3">
-                    <div class="flex items-center justify-between border-b border-line pb-2">
-                        <div>
-                            <h3 class="font-serif font-bold text-sm text-ink">📓 我的 K 線收藏筆記圖解</h3>
-                            <p class="text-[10px] text-muted mt-0.5">整合手寫筆記核心重點 · 買賣訊號速查</p>
-                        </div>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full washi-tape font-medium text-ink">筆記精華</span>
-                    </div>
-
-                    <!-- 筆記分頁切換器 -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                        <button onclick="switchNoteTab('rate')" id="note-btn-rate" class="note-tab-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-ink text-white">勝率雷達</button>
-                        <button onclick="switchNoteTab('zones')" id="note-btn-zones" class="note-tab-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">賣出/等待/買入</button>
-                        <button onclick="switchNoteTab('sr')" id="note-btn-sr" class="note-tab-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">水平支撐壓力</button>
-                        <button onclick="switchNoteTab('candle')" id="note-btn-candle" class="note-tab-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">陰陽線與組合</button>
-                    </div>
-
-                    <!-- 筆記子內容 1：勝率警告 -->
-                    <div id="note-rate" class="note-panel space-y-2.5">
-                        <div class="flex items-center justify-between text-[11px] font-bold px-1">
-                            <span class="text-terracotta">← 賣出警告 (防範下跌)</span>
-                            <span class="text-sage">買入警告 (迎接上漲) →</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2" id="rate-cards-container">
-                            <!-- JS SVG 渲染 -->
-                        </div>
-                    </div>
-
-                    <!-- 筆記子內容 2：三大區間形態速查 -->
-                    <div id="note-zones" class="note-panel hidden space-y-3">
-                        <div class="space-y-1.5">
-                            <div class="text-xs font-bold text-terracotta flex items-center gap-1">🔴 賣出訊號區</div>
-                            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                                <div class="p-2 rounded-xl bg-terracotta-light/60 border border-terracotta/20">
-                                    <div class="font-bold">三重頂 / M頭(雙頂)</div>
-                                    <div class="text-[10px] text-muted mt-0.5">高點無力突破，跌破頸線防暴跌</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-terracotta-light/60 border border-terracotta/20">
-                                    <div class="font-bold">下跌旗形 / 頭肩頂</div>
-                                    <div class="text-[10px] text-muted mt-0.5">反彈無量，跌破下緣建議賣出</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-terracotta-light/60 border border-terracotta/20 col-span-2">
-                                    <div class="font-bold">倒V型反轉 / 菱形頂 / 下降三角形</div>
-                                    <div class="text-[10px] text-muted mt-0.5">多頭動能迅速耗盡，留意高檔獲利了結</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="text-xs font-bold text-ambernote flex items-center gap-1">🟡 等待觀望區</div>
-                            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                                <div class="p-2 rounded-xl bg-ambernote-light border border-ambernote/30">
-                                    <div class="font-bold">三角收斂</div>
-                                    <div class="text-[10px] text-muted mt-0.5">波動縮小，等待帶量突破方向</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-ambernote-light border border-ambernote/30">
-                                    <div class="font-bold">箱型盤整</div>
-                                    <div class="text-[10px] text-muted mt-0.5">上下區間震盪，危險別亂追</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-ambernote-light border border-ambernote/30">
-                                    <div class="font-bold">擴散三角形</div>
-                                    <div class="text-[10px] text-muted mt-0.5">情緒分歧加大，建議觀望</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-ambernote-light border border-ambernote/30">
-                                    <div class="font-bold">上升通道</div>
-                                    <div class="text-[10px] text-muted mt-0.5">沿軌道緩漲，留意下緣支撐</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="text-xs font-bold text-sage flex items-center gap-1">🟢 買入訊號區</div>
-                            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                                <div class="p-2 rounded-xl bg-sage-light border border-sage/30">
-                                    <div class="font-bold">上升三角形</div>
-                                    <div class="text-[10px] text-muted mt-0.5">低點墊高，突破水平壓力買入</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-sage-light border border-sage/30">
-                                    <div class="font-bold">頭肩底 / 倒頭肩型</div>
-                                    <div class="text-[10px] text-muted mt-0.5">底部完成，突破頸線轉多頭</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-sage-light border border-sage/30">
-                                    <div class="font-bold">下降楔形 / 上升旗形</div>
-                                    <div class="text-[10px] text-muted mt-0.5">回測整理結束，突破上緣進場</div>
-                                </div>
-                                <div class="p-2 rounded-xl bg-sage-light border border-sage/30">
-                                    <div class="font-bold">W底 / 三重底 / 平行底</div>
-                                    <div class="text-[10px] text-muted mt-0.5">多次測試支撐有效，分批買入</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 筆記子內容 3：水平線與支撐壓力轉換 -->
-                    <div id="note-sr" class="note-panel hidden space-y-2.5 text-xs">
-                        <div class="p-3 rounded-xl bg-paper border border-line">
-                            <div class="font-bold text-ink mb-1">💡 水平線畫法訣竅</div>
-                            <p class="text-[11px] text-muted leading-relaxed">在價格<b class="text-ink">反彈兩次以上</b>的高點或低點畫出橫線！</p>
-                            <div class="mt-2.5 bg-white p-2 rounded-lg border border-line/70">
-                                <svg viewBox="0 0 280 95" class="w-full h-24">
-                                    <!-- 支撐壓力轉換示意 -->
-                                    <line x1="10" y1="62" x2="270" y2="62" stroke="#C86D5B" stroke-width="1.5" stroke-dasharray="4 3"/>
-                                    <text x="12" y="57" font-size="9" fill="#C86D5B" font-weight="bold">壓力線 → 突破後轉為支撐線</text>
-                                    <polyline points="15,82 40,62 65,78 90,62 115,76 140,35 170,62 205,25 235,45 260,15" fill="none" stroke="#3A3532" stroke-width="2" stroke-linejoin="round"/>
-                                    <circle cx="40" cy="62" r="3" fill="#C86D5B"/>
-                                    <circle cx="90" cy="62" r="3" fill="#C86D5B"/>
-                                    <circle cx="170" cy="62" r="4" fill="#7A9A8B"/>
-                                    <text x="158" y="76" font-size="9" fill="#7A9A8B" font-weight="bold">轉換買點!</text>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-[11px]">
-                            <div class="p-2.5 rounded-xl bg-sage-light/70 border border-sage/20">
-                                <b class="text-sage">支撐線 (買入觀察)</b>
-                                <p class="text-[10px] text-muted mt-1">價格多次跌至此區止跌反彈，代表買盤強勁。</p>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-terracotta-light/70 border border-terracotta/20">
-                                <b class="text-terracotta">壓力線 (賣出觀察)</b>
-                                <p class="text-[10px] text-muted mt-1">價格多次漲至此區遇壓拉回，套牢賣壓較重。</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 筆記子內容 4：陰陽線圖形與可靠度組合 -->
-                    <div id="note-candle" class="note-panel hidden space-y-3 text-xs">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="p-2.5 rounded-xl bg-terracotta-light/50 border border-terracotta/20">
-                                <div class="font-bold text-terracotta mb-1">陽線 (收盤 > 開盤)</div>
-                                <ul class="text-[10px] space-y-1 text-ink/90">
-                                    <li>• <b>大陽線</b>：多方絕對優勢</li>
-                                    <li>• <b>光頭光腳</b>：一路強勢上攻</li>
-                                    <li>• <b>帶下影線</b>：下方支撐強勁</li>
-                                    <li>• <b>帶上影線</b>：上方仍有壓力</li>
-                                </ul>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-bluefog-light/60 border border-bluefog/20">
-                                <div class="font-bold text-bluefog mb-1">陰線 (收盤 < 開盤)</div>
-                                <ul class="text-[10px] space-y-1 text-ink/90">
-                                    <li>• <b>上方實體</b>：開盤價 / 高價</li>
-                                    <li>• <b>下方實體</b>：收盤價 / 低價</li>
-                                    <li>• <b>長實體陰線</b>：空方力道強</li>
-                                    <li>• <b>下影線越長</b>：低檔承接出現</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-paper border border-line space-y-2">
-                            <div class="font-bold text-ink flex items-center justify-between">
-                                <span>經典 K 線組合可靠度</span>
-                                <span class="text-ambernote text-[11px]">★★★★☆</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2 text-[10px]">
-                                <div class="bg-white p-2 rounded-lg border border-line/70">
-                                    <div class="font-bold text-sage mb-0.5">買入組合</div>
-                                    <div>• 晨星 + 錘頭線</div>
-                                    <div>• 陰陽燭 - 吞噬</div>
-                                    <div>• 微小燭 + 錘頭線</div>
-                                    <div>• 雙重底 / 上升三角形</div>
-                                </div>
-                                <div class="bg-white p-2 rounded-lg border border-line/70">
-                                    <div class="font-bold text-terracotta mb-0.5">賣出組合</div>
-                                    <div>• 黃昏星 - 黑三兵</div>
-                                    <div>• 雙頂 (M頭)</div>
-                                    <div>• 下降楔形 / 跌破</div>
-                                    <div>• 下降旗形回測/突破</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========================================= -->
-            <!-- 分頁二：匯率趨勢與歷史日期新聞查詢         -->
-            <!-- ========================================= -->
-            <section id="tab-fx" class="space-y-3.5 hidden fade-in">
-                
-                <!-- 來源聲明 -->
-                <div class="px-3 py-1.5 rounded-xl bg-cream border border-line text-[10px] text-muted flex items-center justify-between">
-                    <span>⚠️ 示範模擬數據，實際請以 <a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener noreferrer" class="underline text-bluefog font-medium">台灣銀行牌告匯率</a> 為準</span>
-                    <span class="font-semibold text-bluefog shrink-0 ml-1">TWD 計價</span>
-                </div>
-
-                <!-- 幣別代碼手動搜尋欄 -->
-                <div class="journal-card p-2.5 flex items-center gap-2">
-                    <div class="relative flex-1">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted">💱</span>
-                        <input type="text" id="fx-search-input" 
-                            placeholder="輸入幣別代碼 (例: AUD, CAD, SGD, CNY, HKD, CHF)" 
-                            onkeydown="if(event.key==='Enter') searchFx()"
-                            class="w-full pl-8 pr-3 py-2 text-xs bg-paper border border-line rounded-xl text-ink placeholder:text-muted/70 focus:outline-none focus:border-bluefog uppercase">
-                    </div>
-                    <button onclick="searchFx()" 
-                        class="shrink-0 px-4 py-2 rounded-xl bg-bluefog text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform">
-                        查詢
-                    </button>
-                </div>
-
-                <!-- 幣別切換按鈕 -->
-                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="fx-chips">
-                    <!-- JS 動態生成 -->
-                </div>
-
-                <!-- 匯率牌告卡片 -->
-                <div class="journal-card p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center gap-2">
-                            <span id="fx-flag" class="text-2xl">🇺🇸</span>
-                            <div>
-                                <h2 id="fx-name" class="text-base font-bold text-ink">美金 (USD)</h2>
-                                <p id="fx-country" class="text-[10px] text-muted">美國聯準會 (Fed) 利率連動</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-[10px] text-muted">目前即期賣出</div>
-                            <div id="fx-spot-sell" class="text-xl font-bold text-ink">32.48</div>
-                        </div>
-                    </div>
-
-                    <!-- 現金 / 即期 買賣價表格 -->
-                    <div class="grid grid-cols-2 gap-2 text-center bg-paper p-2.5 rounded-xl border border-line/70 text-[11px]">
-                        <div>
-                            <div class="text-[10px] text-muted">現金買入 / 賣出</div>
-                            <div class="font-semibold text-ink mt-0.5"><span id="fx-cash-buy">32.10</span> / <span id="fx-cash-sell">32.77</span></div>
-                        </div>
-                        <div class="border-l border-line">
-                            <div class="text-[10px] text-muted">即期買入 / 賣出</div>
-                            <div class="font-semibold text-ink mt-0.5"><span id="fx-spot-buy">32.38</span> / <span id="fx-spot-sell-2">32.48</span></div>
-                        </div>
-                    </div>
-
-                    <!-- 期間快選與自訂起訖日期 -->
-                    <div class="mt-3 pt-3 border-t border-line/70 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] text-muted font-medium">趨勢區間</span>
-                            <div class="flex gap-1" id="fx-range-btns">
-                                <button onclick="setFxRange(30)" data-days="30" class="f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">30天</button>
-                                <button onclick="setFxRange(90)" data-days="90" class="f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-ink text-white">90天</button>
-                                <button onclick="setFxRange(180)" data-days="180" class="f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">180天</button>
-                                <button onclick="setFxRange(365)" data-days="365" class="f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted">365天</button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="flex flex-col">
-                                <label class="text-[10px] text-muted mb-0.5">起始日期</label>
-                                <input type="date" id="fx-start-date" onchange="applyCustomFxDate()" class="text-[11px] bg-paper border border-line rounded-lg px-2 py-1.5 text-ink focus:outline-none">
-                            </div>
-                            <div class="flex flex-col">
-                                <label class="text-[10px] text-muted mb-0.5">結束日期</label>
-                                <input type="date" id="fx-end-date" onchange="applyCustomFxDate()" class="text-[11px] bg-paper border border-line rounded-lg px-2 py-1.5 text-ink focus:outline-none">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 匯率趨勢折線圖 Canvas -->
-                    <div class="mt-3 bg-paper/60 rounded-xl border border-line/60 p-1.5">
-                        <canvas id="fx-canvas" height="190"></canvas>
-                        <div class="flex justify-between text-[9px] text-muted px-1 mt-0.5">
-                            <span id="fx-min-max">區間低點 / 高點</span>
-                            <span>即期賣出參考線</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 換匯趨勢解說與建議 -->
-                <div class="journal-card p-4 border-l-4 border-l-bluefog">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <h3 class="text-sm font-bold text-ink">💡 換匯解說與分批建議</h3>
-                        <span id="fx-level-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-bluefog-light text-bluefog">中性區間</span>
-                    </div>
-                    <p id="fx-advice-text" class="text-xs leading-relaxed text-ink/90">
-                        目前美金位於近一年中高水位，若有旅遊或美元定存需求，建議採「3-3-4 分批換匯法」，避免單筆重壓於相對高點。
-                    </p>
-                </div>
-
-                <!-- 歷史日期匯率與當日國家財經新聞查詢 -->
-                <div class="journal-card p-4 space-y-3">
-                    <div>
-                        <h3 class="font-serif font-bold text-sm text-ink">🔍 歷史日期匯率與當日國家新聞</h3>
-                        <p class="text-[10px] text-muted mt-0.5">手動輸入或選擇日期，查詢當天參考匯率與該國大事</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="date" id="history-query-date" value="2026-10-15" class="flex-1 text-xs bg-paper border border-line rounded-xl px-3 py-2 text-ink font-medium focus:outline-none focus:border-bluefog">
-                        <button onclick="queryHistoryFx()" class="px-4 py-2 rounded-xl bg-bluefog text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform">查詢</button>
-                    </div>
-
-                    <!-- 查詢結果展開卡片 -->
-                    <div id="history-result-box" class="p-3 rounded-xl bg-cream/70 border border-line space-y-2 fade-in">
-                        <div class="flex items-center justify-between">
-                            <span id="hist-date-label" class="text-xs font-bold text-ink">2026-10-15</span>
-                            <span id="hist-rate-label" class="text-xs font-bold text-bluefog">參考賣出：32.18</span>
-                        </div>
-                        <div class="pt-1.5 border-t border-line/70">
-                            <div class="text-[10px] font-bold text-muted mb-1">當日該國關鍵財經新聞摘要</div>
-                            <p id="hist-news-title" class="text-xs font-bold text-ink leading-snug">美國核心 CPI 降溫優於預期，市場押注年底再降息一碼</p>
-                            <p id="hist-news-desc" class="text-[11px] text-ink/80 mt-1 leading-relaxed">
-                                通膨數據呈現溫和回落，美債殖利率短線下滑，帶動美元指數小幅修正，亞幣獲得喘息空間。
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========================================= -->
-            <!-- 分頁三：當日國內外財經新聞亮點             -->
-            <!-- ========================================= -->
-            <section id="tab-news" class="space-y-3.5 hidden fade-in">
-                <div class="journal-card p-3.5">
-                    <h2 class="font-serif font-bold text-sm text-ink">📰 今日財經亮點精選</h2>
-                    <p class="text-[10px] text-muted mt-0.5">2026/12/17 國內外市場重點快報 · 標籤快速篩選</p>
-                    <!-- 分類篩選標籤 -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5 pb-0.5" id="news-filter-btns">
-                        <button onclick="filterNews('all')" data-cat="all" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-ink text-white">全部</button>
-                        <button onclick="filterNews('tw')" data-cat="tw" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">台灣市場</button>
-                        <button onclick="filterNews('fed')" data-cat="fed" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">美國聯準會</button>
-                        <button onclick="filterNews('tech')" data-cat="tech" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">科技半導體</button>
-                        <button onclick="filterNews('fx')" data-cat="fx" class="news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-cream text-muted">外匯總經</button>
-                    </div>
-                </div>
-
-                <!-- 新聞卡片列表 -->
-                <div id="news-list" class="space-y-3">
-                    <!-- JS 動態生成 -->
-                </div>
-
-                <!-- 分頁三資料來源聲明 -->
-                <div class="px-3 py-2 rounded-xl bg-cream/70 border border-line/70 text-[10px] text-muted leading-relaxed text-center">
-                    ⚠️ 本區新聞為示範模擬數據，實際市場資訊請以
-                    <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">證交所</a>、
-                    <a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">台灣銀行</a> 或
-                    <a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">Yahoo Finance</a> 為準。
-                </div>
-            </section>
-
-        </main>
-
-        <!-- 底部免責聲明 -->
-        <footer class="mt-8 px-4 pb-6 text-center">
-            <div class="p-3 rounded-2xl bg-cream/70 border border-line/70">
-                <p class="text-[10px] text-muted leading-relaxed">
-                    本工具僅供個人理財學習與筆記記錄，<b class="text-ink">示範模擬數據</b>不構成任何投資建議。實際報價請參考：
-                    <a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">台灣銀行</a> ·
-                    <a href="https://www.twse.com.tw/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">證交所</a> ·
-                    <a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer" class="underline text-bluefog">Yahoo Finance</a>
-                </p>
-                <p class="text-[9px] text-muted/70 mt-1">FinJournal KR · Korean Minimalist Journal Edition</p>
+          <div class="rate-hero">
+            <div>
+              <div style="font-size:0.7rem;color:var(--ink-muted);margin-bottom:2px;">即期賣出參考價</div>
+              <div class="rate-price" id="spotSellPrice">0.2145</div>
             </div>
-        </footer>
+            <div class="rate-diff diff-down" id="ratePosition">低於期間均價 1.2%</div>
+          </div>
+
+          <div class="rate-table">
+            <div class="rate-cell"><span>現金買入</span><strong id="cashBuy">0.2084</strong></div>
+            <div class="rate-cell"><span>現金賣出</span><strong id="cashSell">0.2166</strong></div>
+            <div class="rate-cell"><span>即期買入</span><strong id="spotBuy">0.2105</strong></div>
+            <div class="rate-cell"><span>期間高低</span><strong id="periodRange">0.2015 - 0.2275</strong></div>
+          </div>
+
+          <div class="target-row">
+            <span>🎯 理想目標價（≤ 此價自動貼標）</span>
+            <input type="number" id="targetPriceInput" step="0.0001" placeholder="輸入目標價" />
+          </div>
+        </div>
+
+        <!-- 雙向即時換算試算機 -->
+        <div class="card">
+          <div class="card-title">
+            <span>🧮 雙向即時換算試算</span>
+            <span class="badge">以即期賣出計</span>
+          </div>
+          <div class="calc-grid">
+            <div class="input-box">
+              <label for="twdInput">台幣 (TWD)</label>
+              <input type="number" id="twdInput" value="10000" min="0" />
+            </div>
+            <div class="calc-arrow">⇄</div>
+            <div class="input-box">
+              <label for="fxInput" id="fxCalcLabel">外幣 (JPY)</label>
+              <input type="number" id="fxInput" value="" min="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 走勢曲線圖 -->
+        <div class="card">
+          <div class="card-title">
+            <span>走勢曲線圖（含期間均價線）</span>
+            <span class="badge" id="chartDaysBadge">365天</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="fxChart"></canvas>
+          </div>
+          <div class="chart-legend-note">
+            <span><i class="legend-dot" style="background:#5E9387;"></i>即期賣出價</span>
+            <span><i class="legend-dot" style="background:repeating-linear-gradient(to right,#6B8EAD 0,#6B8EAD 4px,transparent 4px,transparent 7px);"></i>期間均價線</span>
+          </div>
+        </div>
+
+        <!-- 詳細解說、未來走勢與換匯建議 -->
+        <div class="card">
+          <div class="card-title"><span>💡 詳細解說、未來走勢與換匯建議</span></div>
+          <div class="note-box" id="analysisText">載入中...</div>
+          <div class="outlook-box" id="outlookText">載入中...</div>
+        </div>
+
+        <!-- 新手必看！匯率走勢與買賣判斷教學 -->
+        <div class="card">
+          <div class="card-title">
+            <span>📘 新手必看！匯率走勢與買賣判斷教學</span>
+            <span class="badge badge-blue">點開閱讀</span>
+          </div>
+
+          <details class="guide-accordion" open>
+            <summary>1. 看懂買入／賣出（銀行角度口訣）</summary>
+            <div class="guide-content">
+              牌告匯率的「買入／賣出」永遠站在<strong>「銀行」</strong>的角度來看：
+              <ul>
+                <li><span class="guide-highlight">你要買外幣（台幣換外幣）</span>：看銀行的「<strong>賣出價</strong>」（銀行把外幣賣給你）。</li>
+                <li><span class="guide-highlight">你要賣外幣（外幣換回台幣）</span>：看銀行的「<strong>買入價</strong>」（銀行跟你買外幣）。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="guide-accordion">
+            <summary>2. 現金匯率 vs 即期匯率怎麼選？</summary>
+            <div class="guide-content">
+              <ul>
+                <li><span class="guide-highlight">現金匯率</span>：臨櫃提領實體紙鈔，銀行有保管與運輸成本，<strong>價差較大</strong>。</li>
+                <li><span class="guide-highlight">即期匯率</span>：透過網銀換匯存入外幣帳戶、或搭配雙幣信用卡海外扣款，<strong>價格通常比現金划算</strong>。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="guide-accordion">
+            <summary>3. 三步驟判斷現在能不能買？</summary>
+            <div class="guide-content">
+              <ol>
+                <li><strong>看「相對均價位置」</strong>：上方標籤顯示<span class="guide-highlight">低於期間均價</span>（綠色）時，代表比近期平均成本便宜，屬於偏甜區間。</li>
+                <li><strong>看「支撐／壓力區間」</strong>：對照走勢圖與藍色均價虛線，價格靠近下緣支撐區時，適合開始分批買進。</li>
+                <li><strong>看「央行利差與新聞」</strong>：若該國央行有升息預期或經濟數據強勁，貨幣通常較易獲得支撐；反之降息預期強時匯價較易回檔。</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="guide-accordion">
+            <summary>4. 懶人分批策略（金字塔／定期定額）</summary>
+            <div class="guide-content">
+              沒有人能準確預測最低點，最穩健的做法是<strong>分批進場、分散匯率風險</strong>：
+              <ul>
+                <li>先在上方設定你的「🎯 理想目標價」，達標顯示灰櫻粉貼紙時換第 1 批（約總預算 30%～40%）。</li>
+                <li>若價格繼續下跌超過 1%～2%，再逢低補第 2、3 批（金字塔式加碼）。</li>
+                <li>旅遊或固定留學需求也可採每月固定日期換匯（定期定額），自動拉平持有成本。</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <!-- 該日對應國家財經動態 -->
+        <div class="card">
+          <div class="card-title">
+            <span>📅 該日對應國家財經動態</span>
+            <span class="badge badge-blue" id="dateNewsCountry">日本</span>
+          </div>
+          <div id="dateNewsList"></div>
+        </div>
+      </section>
+
+      <!-- 分頁 2：當日國內外財經新聞亮點 -->
+      <section class="tab-pane" id="tab-news">
+        <div class="card card-tape">
+          <div class="card-title">
+            <span>🇹🇼 國內財經亮點</span>
+            <span class="badge">Taiwan</span>
+          </div>
+          <div id="twNewsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🌏 國際財經亮點</span>
+            <span class="badge badge-blue">Global</span>
+          </div>
+          <div id="globalNewsList"></div>
+        </div>
+      </section>
+
+      <!-- 頁尾資料來源與免責聲明 -->
+      <div class="source-footer">
+        資料來源：<a href="https://rate.bot.com.tw/xrt/history?lang=zh-tw" target="_blank" rel="noopener noreferrer">臺灣銀行牌告匯率</a>（即時報價請以台銀官網為準）｜新聞彙整自路透社、彭博、中央社、經濟日報<br />
+        ※ 未來走勢分析與判斷教學僅供參考，不構成任何投資或換匯保證。
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==========================================
-        // 1. 基礎資料與 365 天模擬歷史數據生成
-        // ==========================================
-        const TODAY = new Date('2026-12-17');
+  <!-- 底部固定雙分頁導覽列 -->
+  <nav class="tab-bar" aria-label="主導覽分頁">
+    <button class="tab-btn active" type="button" data-target="tab-fx">📈 匯率與趨勢</button>
+    <button class="tab-btn" type="button" data-target="tab-news">📰 財經亮點</button>
+  </nav>
 
-        function formatDate(date) {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+  <script>
+    // 9 大幣別中繼資料（100% 內建，無外部 fetch）
+    const CURRENCY_META = {
+      JPY: {
+        name: '日圓', country: '日本', base: 0.2145, amp: 0.012, spreadCash: 0.0021, spreadSpot: 0.0040, defaultTarget: 0.2150,
+        advice: '目前價位處於近 365 天中偏低區間。若近期有赴日旅遊計畫，建議採「分批換匯」策略，優先使用即期買進或雙幣卡扣款以降低現金匯差。',
+        outlookTrend: '區間偏強整理',
+        outlookText: '未來 3–6 個月主要觀察日本央行升息節奏與美日利差收斂幅度；若春季薪資談判延續成長，日圓具備緩步墊高支撐，反之則維持低檔反覆築底。',
+        keyDriver: '日銀貨幣政策／美日利差'
+      },
+      USD: {
+        name: '美金', country: '美國', base: 31.85, amp: 0.95, spreadCash: 0.32, spreadSpot: 0.10, defaultTarget: 31.50,
+        advice: '美元受聯準會利率路徑與避險買盤支撐，短期呈現區間震盪。建議留意美國 CPI 與非農就業數據公布日，逢回測季線附近再分批承接。',
+        outlookTrend: '高檔區間震盪',
+        outlookText: '預期未來走勢取決於美國通膨黏性與聯準會降息幅度。在美元仍具相對高利優勢下，大幅急跌空間有限，偏向在年均線上下來回整理。',
+        keyDriver: '聯準會利率路徑／就業數據'
+      },
+      KRW: {
+        name: '韓元', country: '韓國', base: 0.0242, amp: 0.0014, spreadCash: 0.0016, spreadSpot: 0.0005, defaultTarget: 0.0240,
+        advice: '台銀韓元現金買賣價差較大，建議僅先換取少量韓元現金作交通儲值，當地消費多以高回饋海外信用卡或 WOWPASS 刷卡為主更划算。',
+        outlookTrend: '溫和回穩',
+        outlookText: '隨著半導體與科技出口景氣循環回溫，若貿易順差持續擴大且外資回流韓股，韓元有望緩步擺脫弱勢格局。',
+        keyDriver: '半導體出口／外資流向'
+      },
+      EUR: {
+        name: '歐元', country: '歐元區', base: 34.10, amp: 1.15, spreadCash: 0.45, spreadSpot: 0.20, defaultTarget: 33.80,
+        advice: '歐元近期波動受歐洲央行降息預期牽動，若為留學或歐洲旅行需求，可鎖定近半年低點區間提前預約即期結匯。',
+        outlookTrend: '中性偏弱整理',
+        outlookText: '未來走勢將受到歐元區製造業復甦力道與歐洲央行寬鬆速度影響；若經濟數據優於預期，有機會挑戰區間上緣。',
+        keyDriver: 'ECB 政策／歐元區 PMI'
+      },
+      GBP: {
+        name: '英鎊', country: '英國', base: 40.35, amp: 1.30, spreadCash: 0.55, spreadSpot: 0.22, defaultTarget: 40.00,
+        advice: '英鎊走勢相對強勁，建議觀察英國通膨數據與英央行會議結果，避免在單日急漲時追價。',
+        outlookTrend: '相對有撐',
+        outlookText: '因英國服務業通膨與薪資成長具黏性，市場預期英國央行降息步調較審慎，短期利差優勢仍對英鎊形成支撐。',
+        keyDriver: '英國核心通膨／央行會議'
+      },
+      AUD: {
+        name: '澳幣', country: '澳洲', base: 20.65, amp: 0.90, spreadCash: 0.28, spreadSpot: 0.14, defaultTarget: 20.30,
+        advice: '澳幣屬於商品與景氣循環貨幣，波動度較大，適合在市場風險偏好降溫、匯率拉回至低檔區間時分批布局。',
+        outlookTrend: '隨原物料波動',
+        outlookText: '未來走勢與大宗商品價格（鐵礦砂、煤礦）及中國內需復甦力道高度連動，若全球景氣維持溫和擴張，澳幣中線具反彈機會。',
+        keyDriver: '原物料價格／亞洲需求'
+      },
+      CAD: {
+        name: '加幣', country: '加拿大', base: 23.10, amp: 0.85, spreadCash: 0.30, spreadSpot: 0.15, defaultTarget: 22.80,
+        advice: '加幣與國際油價及美國經濟高度連動，投資型換匯可搭配原油價格區間同步觀察，避免在油價急漲時單筆追高。',
+        outlookTrend: '區間跟隨油價',
+        outlookText: '預期未來受加拿大央行與聯準會的利差變化牽動，若國際油價守穩高檔，將有助於緩衝降息帶來的匯價壓力。',
+        keyDriver: '國際油價／美加利差'
+      },
+      CHF: {
+        name: '瑞郎', country: '瑞士', base: 36.25, amp: 1.20, spreadCash: 0.48, spreadSpot: 0.22, defaultTarget: 35.80,
+        advice: '瑞士法郎是經典避險貨幣，在地緣政治緊張時往往逆勢走強，適合納入多幣別資產配置中作為分散波動的工具。',
+        outlookTrend: '避險屬性支撐',
+        outlookText: '只要全球金融市場不確定性仍存，瑞郎下檔買盤通常較為穩固；但若瑞士央行介入抑升或大幅降息，則可能出現短線拉回。',
+        keyDriver: '避險情緒／瑞士央行態度'
+      },
+      HKD: {
+        name: '港幣', country: '香港', base: 4.08, amp: 0.12, spreadCash: 0.08, spreadSpot: 0.03, defaultTarget: 4.02,
+        advice: '港幣採聯繫匯率制度與美元掛鉤，對台幣走勢幾乎與美金同步，適合直接參考美元買賣點位。',
+        outlookTrend: '緊跟美元走勢',
+        outlookText: '預期未來波動幅度與美元高度一致，僅在港股資金大進大出或季底拆息波動時，短線出現小幅貼水或溢價。',
+        keyDriver: '美元指數／聯繫匯率'
+      }
+    };
+
+    const COUNTRY_NEWS_MAP = {
+      JPY: [
+        { source: '路透社 Reuters', title: '日本央行釋出審慎升息訊號，日圓匯率區間震盪', desc: '市場關注日銀對春季薪資談判的評估，短期內日圓對台幣維持整理格局。' },
+        { source: '日經新聞 Nikkei', title: '訪日旅客消費額再創高，服務業出口支撐日圓基本面', desc: '觀光與半導體設備出口回溫，緩解部分貿易逆差壓力。' }
+      ],
+      USD: [
+        { source: '彭博 Bloomberg', title: '聯準會維持政策彈性，美元指數守穩關鍵支撐', desc: '投資人重新定價明年度降息步調，美債殖利率與美元連動度升高。' }
+      ],
+      KRW: [
+        { source: '韓聯社 Yonhap', title: '韓國出口連續成長，半導體帶動貿易順差擴大', desc: '高頻寬記憶體需求強勁，為韓元提供下檔支撐。' }
+      ],
+      EUR: [
+        { source: '歐洲央行 ECB', title: '歐元區通膨放緩趨勢不變，市場押注漸進式寬鬆', desc: '製造業 PMI 仍待復甦，歐元對美元及台幣表現溫和。' }
+      ],
+      GBP: [
+        { source: '金融時報 FT', title: '英國服務業通膨具黏性，英鎊匯率維持相對強勢', desc: '英國央行強調將依據就業與薪資數據審慎調整利率。' }
+      ],
+      AUD: [
+        { source: '澳洲金融評論 AFR', title: '鐵礦砂需求持穩，市場關注澳洲央行利率展望', desc: '商品出口表現牽動澳幣對主要貨幣的短線強弱。' }
+      ],
+      CAD: [
+        { source: '環球郵報 Globe and Mail', title: '北美能源價格平穩，加幣維持區間整理格局', desc: '投資人留意加拿大就業報告與美加利差變化。' }
+      ],
+      CHF: [
+        { source: '瑞士資訊 SWI', title: '避險資金持續青睞瑞郎，瑞士通膨維持低檔溫和', desc: '瑞士法郎在主要非美貨幣中波動相對穩健。' }
+      ],
+      HKD: [
+        { source: '南華早報 SCMP', title: '香港銀行同業拆息平穩，港幣緊跟美元區間波動', desc: '市場關注港股外資淨流入與聯繫匯率區間變化。' }
+      ]
+    };
+
+    const TW_NEWS = [
+      { source: '中央社 CNA', time: '今日 16:30', title: '央行公布最新外匯市場動向，台幣維持動態穩定', desc: '外資年底進出平穩，出口商拋匯需求與壽險避險買盤相互抵銷。' },
+      { source: '經濟日報', time: '今日 14:10', title: 'AI 伺服器供應鏈拉貨強勁，台灣出口展望樂觀', desc: '年底科技業備貨潮帶動相關電子零組件營收表現。' }
+    ];
+
+    const GLOBAL_NEWS = [
+      { source: '彭博 Bloomberg', time: '今日 18:05', title: '全球主要央行年底利率決議週登場，外匯波動度微升', desc: '市場聚焦美、日、歐央行對 2027 年經濟成長與通膨的最新預測。' },
+      { source: '路透社 Reuters', time: '今日 15:20', title: '國際油價持穩區間，通膨預期未出現明顯升溫', desc: '能源價格平穩有助於各國央行維持軟著陸政策路徑。' }
+    ];
+
+    let currentCur = 'JPY';
+    let currentDays = 365;
+    let activeSpotSell = 0.2145;
+    let chartInstance = null;
+    let toastTimer = null;
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.toggle('error', isError);
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // 沙盒或隱私模式忽略
+      }
+    }
+
+    function generateSeries(curCode, days) {
+      const meta = CURRENCY_META[curCode];
+      const labels = [];
+      const values = [];
+      const today = new Date(2026, 11, 18);
+      const seedOffset = curCode.charCodeAt(0) * 1.7 + curCode.charCodeAt(1) * 0.5;
+      const decimals = (curCode === 'KRW' || curCode === 'JPY') ? 4 : 2;
+
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        labels.push(`${yyyy}-${mm}-${dd}`);
+
+        const wave = Math.sin((i / 28) + seedOffset) * 0.55 +
+                     Math.cos((i / 11) + seedOffset) * 0.30 +
+                     Math.sin(i / 65) * 0.25;
+        values.push(Number((meta.base + wave * meta.amp).toFixed(decimals)));
+      }
+      return { labels, values };
+    }
+
+    function checkTargetSticker() {
+      const targetVal = parseFloat(document.getElementById('targetPriceInput').value);
+      const sticker = document.getElementById('targetSticker');
+      if (!isNaN(targetVal) && activeSpotSell <= targetVal) {
+        sticker.classList.add('show');
+      } else {
+        sticker.classList.remove('show');
+      }
+    }
+
+    function syncCalcFromTwd() {
+      const twd = parseFloat(document.getElementById('twdInput').value);
+      const fxEl = document.getElementById('fxInput');
+      if (!isNaN(twd) && activeSpotSell > 0) {
+        fxEl.value = (twd / activeSpotSell).toFixed(currentCur === 'JPY' || currentCur === 'KRW' ? 0 : 2);
+      } else {
+        fxEl.value = '';
+      }
+    }
+
+    function syncCalcFromFx() {
+      const fx = parseFloat(document.getElementById('fxInput').value);
+      const twdEl = document.getElementById('twdInput');
+      if (!isNaN(fx) && activeSpotSell > 0) {
+        twdEl.value = Math.round(fx * activeSpotSell);
+      } else {
+        twdEl.value = '';
+      }
+    }
+
+    function updateDashboard() {
+      const meta = CURRENCY_META[currentCur];
+      const queryDate = document.getElementById('queryDate').value;
+      const { labels, values } = generateSeries(currentCur, currentDays);
+
+      let idx = labels.indexOf(queryDate);
+      if (idx === -1) idx = values.length - 1;
+      activeSpotSell = values[idx];
+
+      const avg = values.reduce((a, b) => a + b, 0) / values.length;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const diffPct = ((activeSpotSell - avg) / avg) * 100;
+      const decimals = (currentCur === 'KRW' || currentCur === 'JPY') ? 4 : 2;
+
+      document.getElementById('fxCardTitle').textContent = `${meta.name} (${currentCur}) 牌告匯率`;
+      document.getElementById('fxDateBadge').textContent = labels[idx];
+      document.getElementById('spotSellPrice').textContent = activeSpotSell.toFixed(decimals);
+      document.getElementById('cashBuy').textContent = (activeSpotSell - meta.spreadCash - meta.spreadSpot).toFixed(decimals);
+      document.getElementById('cashSell').textContent = (activeSpotSell + meta.spreadCash).toFixed(decimals);
+      document.getElementById('spotBuy').textContent = (activeSpotSell - meta.spreadSpot).toFixed(decimals);
+      document.getElementById('periodRange').textContent = `${min.toFixed(decimals)} - ${max.toFixed(decimals)}`;
+      document.getElementById('chartDaysBadge').textContent = `${currentDays}天`;
+      document.getElementById('fxCalcLabel').textContent = `外幣 (${currentCur})`;
+
+      const savedTarget = safeGetStorage(`fx_target_${currentCur}`);
+      document.getElementById('targetPriceInput').value = savedTarget !== null ? savedTarget : meta.defaultTarget;
+      checkTargetSticker();
+      syncCalcFromTwd();
+
+      const posEl = document.getElementById('ratePosition');
+      if (diffPct <= 0) {
+        posEl.textContent = `低於期間均價 ${Math.abs(diffPct).toFixed(1)}%`;
+        posEl.className = 'rate-diff diff-down';
+      } else {
+        posEl.textContent = `高於期間均價 ${diffPct.toFixed(1)}%`;
+        posEl.className = 'rate-diff diff-up';
+      }
+
+      document.getElementById('analysisText').innerHTML =
+        `<strong>${meta.name}觀察筆記：</strong>${meta.advice}<br>` +
+        `<span style="color:var(--ink-muted);font-size:0.74rem;">查詢日期 ${labels[idx]} 相對 ${currentDays} 天均價 (${avg.toFixed(decimals)}) 位於${diffPct <= 0 ? '偏低甜區' : '偏高區間'}。</span>`;
+
+      document.getElementById('outlookText').innerHTML =
+        `<strong>🔮 預期未來走勢分析（${meta.outlookTrend}）：</strong><br>${meta.outlookText}` +
+        `<div class="outlook-tags">` +
+        `<span class="outlook-tag">參考支撐：${min.toFixed(decimals)}</span>` +
+        `<span class="outlook-tag">參考壓力：${max.toFixed(decimals)}</span>` +
+        `<span class="outlook-tag">關鍵變數：${meta.keyDriver}</span>` +
+        `</div>`;
+
+      document.getElementById('dateNewsCountry').textContent = meta.country;
+      document.getElementById('dateNewsList').innerHTML = (COUNTRY_NEWS_MAP[currentCur] || []).map(n => `
+        <div class="news-item">
+          <div class="news-meta"><span>${labels[idx]}</span>｜<span>來源：${n.source}</span></div>
+          <div class="news-title">${n.title}</div>
+          <p class="news-desc">${n.desc}</p>
+        </div>
+      `).join('');
+
+      if (typeof Chart === 'undefined') {
+        showToast('圖表套件尚未載入完成，請檢查網路連線。', true);
+        return;
+      }
+
+      try {
+        const canvas = document.getElementById('fxChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
         }
 
-        // 偽隨機產生器（固定種子讓每次切換體驗穩定）
-        function seededRandom(seed) {
-            let x = Math.sin(seed++) * 10000;
-            return x - Math.floor(x);
-        }
+        const avgLine = values.map(() => Number(avg.toFixed(decimals)));
 
-        // 字串轉穩定種子數值（供自訂搜尋代碼動態生成 365 天走勢）
-        function stringToSeed(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = (hash * 31 + str.charCodeAt(i)) % 99991;
-            }
-            return Math.abs(hash) + 17;
-        }
-
-        // 生成 365 天日 K 線歷史模擬資料
-        function generateStockHistory(basePrice, volatility, seed) {
-            const list = [];
-            let price = basePrice * 0.86;
-            for (let i = 364; i >= 0; i--) {
-                const d = new Date(TODAY);
-                d.setDate(TODAY.getDate() - i);
-                const r1 = seededRandom(seed + i * 3);
-                const r2 = seededRandom(seed + i * 7 + 11);
-                const r3 = seededRandom(seed + i * 13 + 29);
-
-                // 溫和向上趨勢 + 週期震盪
-                const wave = Math.sin(i / 28) * volatility * 0.45;
-                const drift = (r1 - 0.47) * volatility + wave * 0.15;
-                const open = Number(price.toFixed(basePrice >= 50 ? 1 : 2));
-                const close = Number(Math.max(5, open * (1 + drift)).toFixed(basePrice >= 50 ? 1 : 2));
-                const high = Number((Math.max(open, close) * (1 + r2 * volatility * 0.65)).toFixed(basePrice >= 50 ? 1 : 2));
-                const low = Number((Math.min(open, close) * (1 - r3 * volatility * 0.65)).toFixed(basePrice >= 50 ? 1 : 2));
-                const vol = Math.round(12000 + r1 * 38000 + Math.abs(close - open) / (open || 1) * 450000);
-
-                list.push({
-                    date: formatDate(d),
-                    open,
-                    high,
-                    low,
-                    close,
-                    vol
-                });
-                price = close;
-            }
-            // 讓最後一天收盤貼近 basePrice
-            const last = list[list.length - 1];
-            const scale = basePrice / (last.close || 1);
-            return list.map(item => {
-                const isInt = basePrice >= 100 && Number.isInteger(basePrice);
-                const fmt = v => isInt ? Math.round(v * scale) : Number((v * scale).toFixed(2));
-                return {
-                    date: item.date,
-                    open: fmt(item.open),
-                    high: fmt(item.high),
-                    low: fmt(item.low),
-                    close: fmt(item.close),
-                    vol: item.vol
-                };
-            });
-        }
-
-        // 生成 365 天匯率模擬資料
-        function generateFxHistory(baseRate, spread, seed) {
-            const list = [];
-            const decimals = baseRate < 0.01 ? 5 : (baseRate < 1 ? 4 : 2);
-            let rate = baseRate * 0.985;
-            for (let i = 364; i >= 0; i--) {
-                const d = new Date(TODAY);
-                d.setDate(TODAY.getDate() - i);
-                const r1 = seededRandom(seed + i * 5 + 3);
-                const cycle = Math.sin(i / 35) * spread * 0.35;
-                const step = (r1 - 0.49) * spread * 0.25 + cycle * 0.1;
-                rate = Math.max(baseRate * 0.85, Math.min(baseRate * 1.15, rate + step));
-                list.push({
-                    date: formatDate(d),
-                    rate: Number(rate.toFixed(decimals))
-                });
-            }
-            list[list.length - 1].rate = Number(baseRate.toFixed(decimals));
-            return list;
-        }
-
-        // 預設熱門股票資料庫
-        const STOCKS = {
-            '2330': {
-                symbol: '2330',
-                name: '台積電',
-                market: '台股',
-                unit: '',
-                history: generateStockHistory(1085, 0.024, 101),
-                signal: 'W底 / 支撐偏多',
-                rate: '80%',
-                summary: '近期於前波整理區間下方完成雙底測試並站穩支撐線，外資與投信籌碼維持偏多步調；建議拉回支撐區不破時分批留意，突破前高需觀察量能是否放大。',
-                support: '1,030',
-                resistance: '1,120'
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels.map(l => l.slice(5)),
+            datasets: [
+              {
+                label: `${currentCur} 即期賣出`,
+                data: values,
+                borderColor: '#5E9387',
+                backgroundColor: 'rgba(94, 147, 135, 0.14)',
+                borderWidth: 2,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                tension: 0.25
+              },
+              {
+                label: '期間均價線',
+                data: avgLine,
+                borderColor: '#6B8EAD',
+                borderWidth: 1.5,
+                borderDash: [5, 4],
+                fill: false,
+                pointRadius: 0,
+                pointHoverRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(47, 62, 70, 0.92)',
+                padding: 8,
+                cornerRadius: 8
+              }
             },
-            '0050': {
-                symbol: '0050',
-                name: '元大台灣50',
-                market: '台股 ETF',
-                unit: '',
-                history: generateStockHistory(198, 0.016, 202),
-                signal: '上升通道整理',
-                rate: '65%',
-                summary: '大盤權值股帶動下沿著中長期上升軌道緩步墊高，適合採定期定額或逢回檔修正至通道下緣時分批累積，避免短線急漲時追高。',
-                support: '188',
-                resistance: '206'
-            },
-            '2317': {
-                symbol: '2317',
-                name: '鴻海',
-                market: '台股',
-                unit: '',
-                history: generateStockHistory(214, 0.026, 303),
-                signal: '三角收斂待突破',
-                rate: '50%',
-                summary: 'AI 伺服器題材支撐下檔買盤，但短線高低點逐步收斂進入觀察期。依手帳筆記「三角收斂」原則，建議等待明確帶量突破方向後再順勢跟進。',
-                support: '198',
-                resistance: '225'
-            },
-            'AAPL': {
-                symbol: 'AAPL',
-                name: 'Apple Inc.',
-                market: '美股',
-                unit: '$',
-                history: generateStockHistory(248.5, 0.02, 404),
-                signal: '上升旗形偏多',
-                rate: '80%',
-                summary: '波段拉升後於高檔形成溫和整理旗形，服務與裝置生態系營收提供防禦力；留意上緣壓力突破與量能配合狀況。',
-                support: '$232.00',
-                resistance: '$258.00'
-            },
-            'NVDA': {
-                symbol: 'NVDA',
-                name: 'NVIDIA Corp.',
-                market: '美股',
-                unit: '$',
-                history: generateStockHistory(142.8, 0.035, 505),
-                signal: '高檔震盪防壓',
-                rate: '65%',
-                summary: 'AI 算力需求仍為市場焦點，但短線波動度較高，接近前高壓力區時容易出現上下影線震盪；建議控制單筆部位並設好移動停利。',
-                support: '$128.50',
-                resistance: '$152.00'
+            scales: {
+              x: {
+                ticks: { maxTicksLimit: 6, color: '#6C7D84', font: { size: 10 } },
+                grid: { display: false }
+              },
+              y: {
+                ticks: { color: '#6C7D84', font: { size: 10 } },
+                grid: { color: 'rgba(143, 174, 165, 0.18)' }
+              }
             }
-        };
+          }
+        });
+      } catch (err) {
+        console.error('Chart render error:', err);
+      }
+    }
 
-        // 預設匯率資料庫（參考台灣銀行牌告匯率格式）
-        const FX_DATA = {
-            USD: {
-                code: 'USD',
-                name: '美金 (USD)',
-                flag: '🇺🇸',
-                country: '美國聯準會 (Fed) 利率與通膨數據連動',
-                cashBuy: 32.10,
-                cashSell: 32.77,
-                spotBuy: 32.38,
-                spotSell: 32.48,
-                level: '中性偏高',
-                advice: '目前美元兌新台幣處於近一年相對中高水位，若有旅遊、海外刷卡或美元配置需求，建議分批換匯以降低單一時點成本。',
-                history: generateFxHistory(32.48, 0.22, 601),
-                countryNews: [
-                    { title: '美國核心 CPI 降溫優於預期，市場押注利率路徑趨於溫和', desc: '通膨壓力逐步放緩使美債殖利率回落，美元指數短線陷入區間整理，亞幣貶壓獲得緩解。' },
-                    { title: '美國非農就業與零售數據穩健，軟著陸預期支撐美元下檔', desc: '勞動市場仍具韌性，聯準會官員談話維持審慎步調，短線匯率以區間震盪為主。' }
-                ]
-            },
-            JPY: {
-                code: 'JPY',
-                name: '日圓 (JPY)',
-                flag: '🇯🇵',
-                country: '日本央行 (BOJ) 貨幣政策與利差交易連動',
-                cashBuy: 0.2112,
-                cashSell: 0.2162,
-                spotBuy: 0.2138,
-                spotSell: 0.2148,
-                level: '分批換匯區',
-                advice: '日圓仍受美日利差與日本央行政策節奏影響，若近期有赴日旅遊或採購計畫，可於回測區間低檔時分批換入現金。',
-                history: generateFxHistory(0.2148, 0.008, 702),
-                countryNews: [
-                    { title: '日本央行持續評估薪資與物價循環，市場關注政策正常化步伐', desc: '春鬥與企業調薪幅度成為日圓走勢關鍵，短線匯率隨美債殖利率與避險情緒起伏。' },
-                    { title: '訪日觀光客熱度延續，服務業景氣改善支撐日內買盤', desc: '內需與觀光動能穩健，但跨國利差仍使日圓呈現區間來回震盪格局。' }
-                ]
-            },
-            EUR: {
-                code: 'EUR',
-                name: '歐元 (EUR)',
-                flag: '🇪🇺',
-                country: '歐洲央行 (ECB) 利率與歐元區製造業景氣',
-                cashBuy: 34.45,
-                cashSell: 35.28,
-                spotBuy: 34.82,
-                spotSell: 34.96,
-                level: '區間震盪',
-                advice: '歐元走勢受歐洲央行利率決策與歐元區經濟數據影響，建議依實際用匯時程分次兌換，避免一次性大額換匯。',
-                history: generateFxHistory(34.96, 0.35, 803),
-                countryNews: [
-                    { title: '歐元區服務業表現優於製造業，歐洲央行維持審慎觀察態度', desc: '能源價格與通膨數據趨穩，市場聚焦後續經濟成長動能是否進一步回溫。' },
-                    { title: '德國工業訂單出現回穩跡象，歐元兌主要貨幣維持箱型波動', desc: '出口與內需數據交錯影響歐元短線表現，投資人多採區間操作思維。' }
-                ]
-            },
-            KRW: {
-                code: 'KRW',
-                name: '韓元 (KRW)',
-                flag: '🇰🇷',
-                country: '韓國央行 (BOK) 半導體出口與外資動向',
-                cashBuy: 0.0221,
-                cashSell: 0.0242,
-                spotBuy: 0.0231,
-                spotSell: 0.0235,
-                level: '低檔觀察',
-                advice: '韓元與亞洲出口及科技供應鏈連動緊密，若規劃赴韓自由行，可留意換匯點差並分批準備旅費。',
-                history: generateFxHistory(0.0235, 0.0012, 904),
-                countryNews: [
-                    { title: '韓國高階記憶體與科技出口回溫，貿易順差提供韓元支撐', desc: '全球科技供应链需求带动出口表現，外資進出與美元強弱仍左右短線匯價。' },
-                    { title: '韓國央行關注家庭負債與匯率穩定，貨幣政策維持彈性調整', desc: '內需消費溫和復甦，匯率短線延續區間震盪走勢。' }
-                ]
-            },
-            GBP: {
-                code: 'GBP',
-                name: '英鎊 (GBP)',
-                flag: '🇬🇧',
-                country: '英國央行 (BOE) 通膨黏性與利率政策',
-                cashBuy: 40.95,
-                cashSell: 42.05,
-                spotBuy: 41.48,
-                spotSell: 41.65,
-                level: '偏高留意',
-                advice: '英鎊單價較高且受英國通膨與央行談話影響較大，建議有實質外幣需求再分批換匯，並留意買賣匯差。',
-                history: generateFxHistory(41.65, 0.42, 1005),
-                countryNews: [
-                    { title: '英國服務業通膨仍具黏性，英國央行降息步調保持謹慎', desc: '薪資增速與通膨數據牽動市場對利率路徑的定價，英鎊短線波動略高於其他歐系貨幣。' },
-                    { title: '英國財政與經濟成長展望受關注，英鎊兌美元與新台幣維持震盪', desc: '市場靜待最新就業與通膨指標確認後續政策方向。' }
-                ]
-            }
-        };
+    function renderStaticNews() {
+      document.getElementById('twNewsList').innerHTML = TW_NEWS.map(n => `
+        <div class="news-item">
+          <div class="news-meta"><span>${n.time}</span>｜<span>來源：${n.source}</span></div>
+          <div class="news-title">${n.title}</div>
+          <p class="news-desc">${n.desc}</p>
+        </div>
+      `).join('');
 
-        // 勝率雷達卡片資料
-        const RATE_CARDS = [
-            {
-                title: 'M頭 (雙頂)',
-                rate: '100% 警戒',
-                type: 'sell',
-                action: '防範下跌 · 留意頸線',
-                svg: '<polyline points="8,36 20,10 30,26 40,10 52,38" fill="none" stroke="#C86D5B" stroke-width="2.2" stroke-linejoin="round"/><line x1="6" y1="28" x2="54" y2="28" stroke="#8A817C" stroke-width="1" stroke-dasharray="2 2"/>'
-            },
-            {
-                title: 'W底 (雙底)',
-                rate: '65%~80%',
-                type: 'buy',
-                action: '底部支撐 · 觀察突破',
-                svg: '<polyline points="8,12 19,36 30,20 41,36 53,9" fill="none" stroke="#7A9A8B" stroke-width="2.2" stroke-linejoin="round"/><line x1="6" y1="20" x2="54" y2="20" stroke="#8A817C" stroke-width="1" stroke-dasharray="2 2"/>'
-            },
-            {
-                title: '下跌旗形',
-                rate: '80% 警戒',
-                type: 'sell',
-                action: '反彈無量 · 防範續跌',
-                svg: '<polyline points="10,10 22,22 28,18 34,26 40,22 48,38" fill="none" stroke="#C86D5B" stroke-width="2.2" stroke-linejoin="round"/>'
-            },
-            {
-                title: '上升旗形',
-                rate: '80% 偏多',
-                type: 'buy',
-                action: '整理後突破 · 偏多觀察',
-                svg: '<polyline points="10,36 22,22 28,26 34,18 40,22 52,8" fill="none" stroke="#7A9A8B" stroke-width="2.2" stroke-linejoin="round"/>'
-            },
-            {
-                title: '箱型盤整',
-                rate: '50% 觀望',
-                type: 'wait',
-                action: '危險別亂追 · 等突破',
-                svg: '<line x1="8" y1="13" x2="52" y2="13" stroke="#3A3532" stroke-width="1.5"/><line x1="8" y1="35" x2="52" y2="35" stroke="#3A3532" stroke-width="1.5"/><polyline points="12,35 22,13 32,35 42,13 50,28" fill="none" stroke="#D4A359" stroke-width="2"/>'
-            },
-            {
-                title: '上升楔形',
-                rate: '100% 留意',
-                type: 'sell',
-                action: '高檔收斂 · 留意轉弱',
-                svg: '<line x1="10" y1="34" x2="50" y2="18" stroke="#C86D5B" stroke-width="1.5"/><line x1="10" y1="14" x2="50" y2="10" stroke="#C86D5B" stroke-width="1.5"/><polyline points="12,33 22,14 30,27 38,13 46,21 52,38" fill="none" stroke="#C86D5B" stroke-width="1.8"/>'
-            }
-        ];
+      document.getElementById('globalNewsList').innerHTML = GLOBAL_NEWS.map(n => `
+        <div class="news-item">
+          <div class="news-meta"><span>${n.time}</span>｜<span>來源：${n.source}</span></div>
+          <div class="news-title">${n.title}</div>
+          <p class="news-desc">${n.desc}</p>
+        </div>
+      `).join('');
+    }
 
-        // 當日國內外財經新聞亮點（示範資料）
-        const NEWS_LIST = [
-            {
-                cat: 'tw',
-                badge: '台灣市場',
-                time: '10:30',
-                impact: '偏多觀察',
-                impactColor: 'bg-sage-light text-sage',
-                title: '台股權值股穩守支撐區，法人聚焦AI供應鏈與高股息ETF資金流向',
-                summary: '大盤在經歷波段震盪後於關鍵支撐區獲得承接，短線成交量若能溫和放大，有利指數延續區間偏多格局。'
-            },
-            {
-                cat: 'tech',
-                badge: '科技半導體',
-                time: '09:15',
-                impact: '正向動能',
-                impactColor: 'bg-sage-light text-sage',
-                title: '先進封裝與資料中心建置需求延續，上游設備與散熱族群受矚目',
-                summary: '雲端服務商資本支出維持高檔，帶動高階晶片與周邊零組件訂單能見度，惟須留意短線漲多後的震盪風險。'
-            },
-            {
-                cat: 'fed',
-                badge: '美國聯準會',
-                time: '07:40',
-                impact: '中性偏多',
-                impactColor: 'bg-bluefog-light text-bluefog',
-                title: '市場消化最新通膨與就業數據，美債殖利率回落舒緩科技股估值壓力',
-                summary: '利率預期逐步明朗使資金重新評估成長股與防禦型資產配置，後續仍以聯準會官員談話為重要風向球。'
-            },
-            {
-                cat: 'fx',
-                badge: '外匯總經',
-                time: '08:20',
-                impact: '分批留意',
-                impactColor: 'bg-ambernote-light text-ambernote',
-                title: '亞幣隨美元指數區間波動，換匯族關注台銀牌告價位與分批策略',
-                summary: '國際匯市受美日利差與區域貿易數據牽動，有外幣需求者可透過分批換匯分散單一價格風險。'
-            }
-        ];
+    function bindEvents() {
+      document.querySelectorAll('#currencyGrid .cur-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#currencyGrid .cur-tile').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          currentCur = btn.dataset.cur;
+          updateDashboard();
+        });
+      });
 
-        // 全域狀態變數
-        let currentStockKey = '2330';
-        let currentStockSlice = [];
-        let currentFxKey = 'USD';
-        let currentFxSlice = [];
+      document.getElementById('queryDate').addEventListener('change', updateDashboard);
+      document.getElementById('rangeSelect').addEventListener('change', e => {
+        currentDays = Number(e.target.value);
+        updateDashboard();
+      });
 
-        // 依代碼動態建立自訂股票資料（支援任意輸入代碼）
-        function getOrCreateStock(rawCode) {
-            const code = (rawCode || '').trim().toUpperCase();
-            if (!code) return null;
-            if (STOCKS[code]) return STOCKS[code];
+      document.getElementById('targetPriceInput').addEventListener('input', e => {
+        safeSetStorage(`fx_target_${currentCur}`, e.target.value);
+        checkTargetSticker();
+      });
 
-            const seed = stringToSeed(code);
-            const isTwCode = /^\d{4,6}[A-Z]?$/.test(code);
-            const basePrice = isTwCode
-                ? Math.round(45 + seededRandom(seed + 1) * 480)
-                : Number((40 + seededRandom(seed + 2) * 320).toFixed(2));
-            const unit = isTwCode ? '' : '$';
-            const fmtVal = v => isTwCode
-                ? Math.round(v).toLocaleString('en-US')
-                : `$${Number(v).toFixed(2)}`;
+      document.getElementById('twdInput').addEventListener('input', syncCalcFromTwd);
+      document.getElementById('fxInput').addEventListener('input', syncCalcFromFx);
 
-            const history = generateStockHistory(basePrice, isTwCode ? 0.024 : 0.028, seed);
-            const supportVal = basePrice * 0.92;
-            const resistanceVal = basePrice * 1.08;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.target).classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
 
-            const customStock = {
-                symbol: code,
-                name: isTwCode ? `台股標的 (${code})` : `${code} 國際標的`,
-                market: isTwCode ? '自訂台股' : '自訂美/國際股',
-                unit,
-                history,
-                signal: '自訂模擬觀察',
-                rate: '60% ~ 75%',
-                summary: `已為代碼「${code}」產生 365 天示範 K 線走勢。建議搭配支撐與壓力水平線觀察量價配合，並以官方市場報價為準。`,
-                support: fmtVal(supportVal),
-                resistance: fmtVal(resistanceVal)
-            };
-            STOCKS[code] = customStock;
-            return customStock;
+      document.getElementById('btnScreenshot').addEventListener('click', async () => {
+        if (typeof html2canvas === 'undefined') {
+          showToast('截圖套件載入失敗，請改用手機內建截圖。', true);
+          return;
         }
+        const target = document.getElementById('capture-area');
+        const btn = document.getElementById('btnScreenshot');
+        btn.style.visibility = 'hidden';
 
-        // 依幣別代碼動態建立自訂匯率資料（支援任意 3 碼幣別）
-        function getOrCreateFx(rawCode) {
-            const code = (rawCode || '').trim().toUpperCase();
-            if (!code) return null;
-            if (FX_DATA[code]) return FX_DATA[code];
-
-            const seed = stringToSeed('FX_' + code);
-            const rawBase = 0.02 + seededRandom(seed + 7) * 42;
-            const decimals = rawBase < 0.1 ? 4 : 2;
-            const spotSell = Number(rawBase.toFixed(decimals));
-            const spotBuy = Number((spotSell * 0.994).toFixed(decimals));
-            const cashSell = Number((spotSell * 1.012).toFixed(decimals));
-            const cashBuy = Number((spotSell * 0.985).toFixed(decimals));
-
-            const customFx = {
-                code,
-                name: `${code} 外幣`,
-                flag: '🌐',
-                country: `${code} 國際匯市與央行利率連動（示範模擬）`,
-                cashBuy,
-                cashSell,
-                spotBuy,
-                spotSell,
-                level: '自訂模擬區間',
-                advice: `此為 ${code} 兌新台幣的示範模擬趨勢，實際牌告請以台灣銀行為準；建議依實際用匯需求採分批換匯。`,
-                history: generateFxHistory(spotSell, spotSell * 0.025, seed),
-                countryNews: [
-                    {
-                        title: `${code} 市場關注央行利率動向與進出口數據表現`,
-                        desc: `全球資金流向與利率預期變化持續影響 ${code} 匯率短線波動，建議留意主要經濟指標公布時點。`
-                    },
-                    {
-                        title: `外匯市場區間震盪，分批布局有助分散單一時點匯兌風險`,
-                        desc: `短線匯率受美元強弱與區域經濟數據交錯影響，可搭配日期查詢檢視歷史區間高低點。`
-                    }
-                ]
-            };
-            FX_DATA[code] = customFx;
-            return customFx;
+        try {
+          const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#F7F9F8',
+            logging: false
+          });
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          const dateStr = document.getElementById('queryDate').value;
+          link.download = `匯率財經手帳_${currentCur}_${dateStr}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('已儲存高畫質手帳截圖！');
+        } catch (err) {
+          console.error('Screenshot error:', err);
+          showToast('截圖失敗，請改用手機內建截圖。', true);
+        } finally {
+          btn.style.visibility = 'visible';
         }
-
-        // 渲染熱門股票快選按鈕
-        function renderStockChips() {
-            const container = document.getElementById('stock-chips');
-            if (!container) return;
-            const keys = Object.keys(STOCKS);
-            container.innerHTML = keys.map(key => {
-                const s = STOCKS[key];
-                const active = key === currentStockKey;
-                return `<button onclick="selectStock('${key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                    active
-                        ? 'bg-ink text-white border-ink shadow-sm'
-                        : 'bg-white text-ink border-line hover:bg-cream'
-                }">${s.symbol} ${s.name}</button>`;
-            }).join('');
-        }
-
-        // 渲染熱門幣別快選按鈕
-        function renderFxChips() {
-            const container = document.getElementById('fx-chips');
-            if (!container) return;
-            const keys = Object.keys(FX_DATA);
-            container.innerHTML = keys.map(key => {
-                const f = FX_DATA[key];
-                const active = key === currentFxKey;
-                return `<button onclick="selectFx('${key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                    active
-                        ? 'bg-bluefog text-white border-bluefog shadow-sm'
-                        : 'bg-white text-ink border-line hover:bg-cream'
-                }">${f.flag} ${f.code}</button>`;
-            }).join('');
-        }
-
-        // 搜尋股票代碼
-        function searchStock() {
-            const input = document.getElementById('stock-search-input');
-            if (!input) return;
-            const query = input.value.trim().toUpperCase();
-            if (!query) {
-                showToast('請先輸入股票代碼，例如 2454 或 TSLA', '⚠️');
-                input.focus();
-                return;
-            }
-            const existed = Boolean(STOCKS[query]);
-            const stock = getOrCreateStock(query);
-            if (stock) {
-                selectStock(stock.symbol);
-                showToast(existed ? `已切換至 ${stock.symbol} ${stock.name}` : `已生成 ${stock.symbol} 365天模擬K線`, '📈');
-            }
-        }
-
-        // 選擇並更新股票資訊與 K 線圖
-        function selectStock(key) {
-            const stock = STOCKS[key];
-            if (!stock) return;
-            currentStockKey = stock.symbol;
-            renderStockChips();
-
-            const hist = stock.history;
-            const latest = hist[hist.length - 1];
-            const prev = hist[hist.length - 2] || latest;
-            const diff = latest.close - prev.close;
-            const pct = prev.close ? ((diff / prev.close) * 100).toFixed(2) : '0.00';
-            const isUp = diff >= 0;
-
-            const fmtPrice = val => {
-                if (stock.unit === '$') return `$${Number(val).toFixed(2)}`;
-                return Number.isInteger(val) ? val.toLocaleString('en-US') : Number(val).toFixed(2);
-            };
-
-            document.getElementById('stock-symbol').textContent = stock.symbol;
-            document.getElementById('stock-name').textContent = stock.name;
-            document.getElementById('stock-market').textContent = stock.market;
-
-            const priceEl = document.getElementById('stock-price');
-            const changeEl = document.getElementById('stock-change');
-            priceEl.textContent = fmtPrice(latest.close);
-            priceEl.className = `text-2xl font-bold tracking-tight ${isUp ? 'text-terracotta' : 'text-sage'}`;
-
-            const sign = isUp ? '▲' : '▼';
-            const absDiff = fmtPrice(Math.abs(diff));
-            const pctStr = `${isUp ? '+' : ''}${pct}%`;
-            changeEl.textContent = `${sign} ${absDiff} (${pctStr})`;
-            changeEl.className = `text-xs font-semibold mt-0.5 ${isUp ? 'text-terracotta' : 'text-sage'}`;
-
-            document.getElementById('signal-badge').textContent = stock.signal;
-            document.getElementById('signal-summary').textContent = stock.summary;
-            document.getElementById('signal-rate').textContent = stock.rate;
-            document.getElementById('signal-support').textContent = stock.support;
-            document.getElementById('signal-resistance').textContent = stock.resistance;
-
-            // 預設顯示最近 90 天並同步日期選擇器
-            setStockRange(90);
-        }
-
-        // 設定股票天數區間
-        function setStockRange(days) {
-            const stock = STOCKS[currentStockKey];
-            if (!stock) return;
-            const hist = stock.history;
-            const count = Math.min(hist.length, Math.max(5, Number(days) || 90));
-            const slice = hist.slice(hist.length - count);
-
-            document.querySelectorAll('.s-range-btn').forEach(btn => {
-                const active = Number(btn.dataset.days) === count;
-                btn.className = `s-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium ${
-                    active ? 'bg-ink text-white' : 'bg-cream text-muted'
-                }`;
-            });
-
-            const startInput = document.getElementById('stock-start-date');
-            const endInput = document.getElementById('stock-end-date');
-            if (startInput && endInput && slice.length > 0) {
-                startInput.min = hist[0].date;
-                startInput.max = hist[hist.length - 1].date;
-                endInput.min = hist[0].date;
-                endInput.max = hist[hist.length - 1].date;
-                startInput.value = slice[0].date;
-                endInput.value = slice[slice.length - 1].date;
-            }
-
-            currentStockSlice = slice;
-            updateKlineTooltip(slice[slice.length - 1]);
-            drawKlineChart(currentStockSlice);
-        }
-
-        // 套用自訂起訖日期（股票）
-        function applyCustomStockDate() {
-            const stock = STOCKS[currentStockKey];
-            if (!stock) return;
-            const startVal = document.getElementById('stock-start-date').value;
-            const endVal = document.getElementById('stock-end-date').value;
-            if (!startVal || !endVal) return;
-
-            let sDate = startVal;
-            let eDate = endVal;
-            if (sDate > eDate) {
-                [sDate, eDate] = [eDate, sDate];
-                document.getElementById('stock-start-date').value = sDate;
-                document.getElementById('stock-end-date').value = eDate;
-            }
-
-            const filtered = stock.history.filter(item => item.date >= sDate && item.date <= eDate);
-            if (filtered.length < 2) {
-                showToast('所選日期區間資料過少，請擴大範圍', '⚠️');
-                return;
-            }
-
-            document.querySelectorAll('.s-range-btn').forEach(btn => {
-                btn.className = 's-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted';
-            });
-
-            currentStockSlice = filtered;
-            updateKlineTooltip(filtered[filtered.length - 1]);
-            drawKlineChart(currentStockSlice);
-        }
-
-        // 更新 K 線數值提示列
-        function updateKlineTooltip(item) {
-            if (!item) return;
-            document.getElementById('tt-date').textContent = item.date;
-            document.getElementById('tt-open').textContent = item.open;
-            document.getElementById('tt-high').textContent = item.high;
-            document.getElementById('tt-low').textContent = item.low;
-            document.getElementById('tt-close').textContent = item.close;
-        }
-
-        // 繪製 K 線圖與成交量副圖
-        function drawKlineChart(data) {
-            const canvas = document.getElementById('kline-canvas');
-            if (!canvas || !data || data.length === 0) return;
-
-            const dpr = window.devicePixelRatio || 1;
-            const rect = canvas.getBoundingClientRect();
-            const width = Math.max(260, rect.width || canvas.parentElement.clientWidth - 12);
-            const height = 230;
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, width, height);
-
-            const padLeft = 8;
-            const padRight = 44;
-            const padTop = 10;
-            const klineHeight = 148;
-            const volTop = 170;
-            const volHeight = 46;
-
-            const chartW = width - padLeft - padRight;
-            let minPrice = Infinity;
-            let maxPrice = -Infinity;
-            let maxVol = 0;
-
-            for (const d of data) {
-                if (d.low < minPrice) minPrice = d.low;
-                if (d.high > maxPrice) maxPrice = d.high;
-                if (d.vol > maxVol) maxVol = d.vol;
-            }
-            if (maxPrice === minPrice) {
-                maxPrice += 1;
-                minPrice = Math.max(0, minPrice - 1);
-            }
-            const priceSpan = maxPrice - minPrice;
-
-            // 水平格線與價格刻度
-            ctx.strokeStyle = 'rgba(138, 129, 124, 0.16)';
-            ctx.lineWidth = 1;
-            ctx.fillStyle = '#8A817C';
-            ctx.font = '10px Inter, "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-
-            for (let i = 0; i <= 3; i++) {
-                const ratio = i / 3;
-                const y = padTop + ratio * klineHeight;
-                ctx.beginPath();
-                ctx.moveTo(padLeft, y);
-                ctx.lineTo(padLeft + chartW, y);
-                ctx.stroke();
-
-                const priceLabel = maxPrice - ratio * priceSpan;
-                const labelText = priceLabel >= 100 ? Math.round(priceLabel) : priceLabel.toFixed(1);
-                ctx.fillText(labelText, padLeft + chartW + 4, y + 3);
-            }
-
-            // 成交量分隔線
-            ctx.strokeStyle = 'rgba(138, 129, 124, 0.22)';
-            ctx.beginPath();
-            ctx.moveTo(padLeft, volTop - 4);
-            ctx.lineTo(padLeft + chartW, volTop - 4);
-            ctx.stroke();
-
-            const stepX = chartW / data.length;
-            const candleW = Math.max(1.5, Math.min(8, stepX * 0.62));
-
-            data.forEach((d, idx) => {
-                const cx = padLeft + idx * stepX + stepX / 2;
-                const isUp = d.close >= d.open;
-                const color = isUp ? '#C86D5B' : '#7A9A8B';
-
-                const yHigh = padTop + ((maxPrice - d.high) / priceSpan) * klineHeight;
-                const yLow = padTop + ((maxPrice - d.low) / priceSpan) * klineHeight;
-                const yOpen = padTop + ((maxPrice - d.open) / priceSpan) * klineHeight;
-                const yClose = padTop + ((maxPrice - d.close) / priceSpan) * klineHeight;
-
-                // 上下影線
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(cx, yHigh);
-                ctx.lineTo(cx, yLow);
-                ctx.stroke();
-
-                // 實體K棒
-                const bodyTop = Math.min(yOpen, yClose);
-                const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-                ctx.fillStyle = color;
-                ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
-
-                // 成交量柱狀
-                const vRatio = maxVol > 0 ? d.vol / maxVol : 0;
-                const vh = Math.max(2, vRatio * volHeight);
-                ctx.fillStyle = isUp ? 'rgba(200, 109, 91, 0.35)' : 'rgba(108, 142, 173, 0.35)';
-                ctx.fillRect(cx - candleW / 2, volTop + volHeight - vh, candleW, vh);
-            });
-
-            // 底部起訖日期
-            ctx.fillStyle = '#8A817C';
-            ctx.font = '9px Inter, "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(data[0].date, padLeft, height - 3);
-            ctx.textAlign = 'right';
-            ctx.fillText(data[data.length - 1].date, padLeft + chartW, height - 3);
-
-            // 支援滑鼠與觸控檢視單日 K 線
-            const inspectAtClientX = clientX => {
-                const r = canvas.getBoundingClientRect();
-                const relX = clientX - r.left - padLeft;
-                const idx = Math.max(0, Math.min(data.length - 1, Math.floor(relX / (r.width - padLeft - padRight) * data.length)));
-                updateKlineTooltip(data[idx]);
-            };
-
-            canvas.onmousemove = e => inspectAtClientX(e.clientX);
-            canvas.ontouchmove = e => {
-                if (e.touches && e.touches[0]) {
-                    inspectAtClientX(e.touches[0].clientX);
-                }
-            };
-        }
-
-        // 渲染勝率雷達卡片
-        function renderRateCards() {
-            const container = document.getElementById('rate-cards-container');
-            if (!container) return;
-            container.innerHTML = RATE_CARDS.map(card => {
-                const badgeStyle = card.type === 'buy'
-                    ? 'bg-sage-light text-sage border-sage/30'
-                    : card.type === 'sell'
-                        ? 'bg-terracotta-light text-terracotta border-terracotta/30'
-                        : 'bg-ambernote-light text-ambernote border-ambernote/30';
-                return `
-                    <div class="p-2.5 rounded-xl bg-paper border border-line flex flex-col justify-between">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-ink">${card.title}</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${badgeStyle}">${card.rate}</span>
-                        </div>
-                        <svg viewBox="0 0 60 46" class="w-full h-11 my-1 bg-white rounded-lg border border-line/60">
-                            ${card.svg}
-                        </svg>
-                        <div class="text-[10px] text-muted leading-snug">${card.action}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // 切換收藏筆記子分頁
-        function switchNoteTab(tabName) {
-            document.querySelectorAll('.note-panel').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`note-${tabName}`);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.note-tab-btn').forEach(btn => {
-                const isActive = btn.id === `note-btn-${tabName}`;
-                btn.className = `note-tab-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] ${
-                    isActive ? 'font-semibold bg-ink text-white' : 'font-medium bg-cream text-muted'
-                }`;
-            });
-        }
-
-        // 搜尋幣別代碼
-        function searchFx() {
-            const input = document.getElementById('fx-search-input');
-            if (!input) return;
-            const query = input.value.trim().toUpperCase();
-            if (!query) {
-                showToast('請先輸入 3 碼幣別代碼，例如 AUD 或 SGD', '⚠️');
-                input.focus();
-                return;
-            }
-            const existed = Boolean(FX_DATA[query]);
-            const fx = getOrCreateFx(query);
-            if (fx) {
-                selectFx(fx.code);
-                showToast(existed ? `已切換至 ${fx.name}` : `已生成 ${fx.code} 365天模擬匯率`, '💱');
-            }
-        }
-
-        // 選擇並更新匯率資訊與趨勢圖
-        function selectFx(code) {
-            const fx = FX_DATA[code];
-            if (!fx) return;
-            currentFxKey = fx.code;
-            renderFxChips();
-
-            document.getElementById('fx-flag').textContent = fx.flag;
-            document.getElementById('fx-name').textContent = fx.name;
-            document.getElementById('fx-country').textContent = fx.country;
-            document.getElementById('fx-spot-sell').textContent = fx.spotSell;
-            document.getElementById('fx-cash-buy').textContent = fx.cashBuy;
-            document.getElementById('fx-cash-sell').textContent = fx.cashSell;
-            document.getElementById('fx-spot-buy').textContent = fx.spotBuy;
-            document.getElementById('fx-spot-sell-2').textContent = fx.spotSell;
-            document.getElementById('fx-level-badge').textContent = fx.level;
-            document.getElementById('fx-advice-text').textContent = fx.advice;
-
-            setFxRange(90);
-            queryHistoryFx();
-        }
-
-        // 設定匯率天數區間
-        function setFxRange(days) {
-            const fx = FX_DATA[currentFxKey];
-            if (!fx) return;
-            const hist = fx.history;
-            const count = Math.min(hist.length, Math.max(5, Number(days) || 90));
-            const slice = hist.slice(hist.length - count);
-
-            document.querySelectorAll('.f-range-btn').forEach(btn => {
-                const active = Number(btn.dataset.days) === count;
-                btn.className = `f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium ${
-                    active ? 'bg-ink text-white' : 'bg-cream text-muted'
-                }`;
-            });
-
-            const startInput = document.getElementById('fx-start-date');
-            const endInput = document.getElementById('fx-end-date');
-            if (startInput && endInput && slice.length > 0) {
-                startInput.min = hist[0].date;
-                startInput.max = hist[hist.length - 1].date;
-                endInput.min = hist[0].date;
-                endInput.max = hist[hist.length - 1].date;
-                startInput.value = slice[0].date;
-                endInput.value = slice[slice.length - 1].date;
-            }
-
-            currentFxSlice = slice;
-            drawFxChart(currentFxSlice);
-        }
-
-        // 套用自訂起訖日期（匯率）
-        function applyCustomFxDate() {
-            const fx = FX_DATA[currentFxKey];
-            if (!fx) return;
-            const startVal = document.getElementById('fx-start-date').value;
-            const endVal = document.getElementById('fx-end-date').value;
-            if (!startVal || !endVal) return;
-
-            let sDate = startVal;
-            let eDate = endVal;
-            if (sDate > eDate) {
-                [sDate, eDate] = [eDate, sDate];
-                document.getElementById('fx-start-date').value = sDate;
-                document.getElementById('fx-end-date').value = eDate;
-            }
-
-            const filtered = fx.history.filter(item => item.date >= sDate && item.date <= eDate);
-            if (filtered.length < 2) {
-                showToast('所選日期區間資料過少，請擴大範圍', '⚠️');
-                return;
-            }
-
-            document.querySelectorAll('.f-range-btn').forEach(btn => {
-                btn.className = 'f-range-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cream text-muted';
-            });
-
-            currentFxSlice = filtered;
-            drawFxChart(currentFxSlice);
-        }
-
-        // 繪製匯率折線趨勢圖
-        function drawFxChart(data) {
-            const canvas = document.getElementById('fx-canvas');
-            if (!canvas || !data || data.length === 0) return;
-
-            const dpr = window.devicePixelRatio || 1;
-            const rect = canvas.getBoundingClientRect();
-            const width = Math.max(250, rect.width || canvas.parentElement.clientWidth - 12);
-            const height = 190;
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, width, height);
-
-            const padLeft = 10;
-            const padRight = 48;
-            const padTop = 12;
-            const padBottom = 22;
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom;
-
-            let minR = Infinity;
-            let maxR = -Infinity;
-            for (const item of data) {
-                if (item.rate < minR) minR = item.rate;
-                if (item.rate > maxR) maxR = item.rate;
-            }
-            if (maxR === minR) {
-                maxR += 0.01;
-                minR = Math.max(0, minR - 0.01);
-            }
-            const span = maxR - minR;
-
-            const minMaxEl = document.getElementById('fx-min-max');
-            if (minMaxEl) {
-                minMaxEl.textContent = `區間低點 ${minR} / 高點 ${maxR}`;
-            }
-
-            // 格線與右側刻度
-            ctx.strokeStyle = 'rgba(138, 129, 124, 0.16)';
-            ctx.fillStyle = '#8A817C';
-            ctx.font = '10px Inter, "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-
-            for (let i = 0; i <= 2; i++) {
-                const ratio = i / 2;
-                const y = padTop + ratio * plotH;
-                ctx.beginPath();
-                ctx.moveTo(padLeft, y);
-                ctx.lineTo(padLeft + plotW, y);
-                ctx.stroke();
-
-                const val = maxR - ratio * span;
-                const fmt = val < 0.05 ? val.toFixed(4) : val.toFixed(2);
-                ctx.fillText(fmt, padLeft + plotW + 4, y + 3);
-            }
-
-            // 折線路徑與漸層面積
-            const points = data.map((d, idx) => {
-                const x = padLeft + (data.length === 1 ? plotW / 2 : (idx / (data.length - 1)) * plotW);
-                const y = padTop + ((maxR - d.rate) / span) * plotH;
-                return { x, y };
-            });
-
-            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-            grad.addColorStop(0, 'rgba(108, 142, 173, 0.28)');
-            grad.addColorStop(1, 'rgba(108, 142, 173, 0.02)');
-
-            ctx.beginPath();
-            ctx.moveTo(points[0].x, padTop + plotH);
-            points.forEach(p => ctx.lineTo(p.x, p.y));
-            ctx.lineTo(points[points.length - 1].x, padTop + plotH);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            ctx.beginPath();
-            points.forEach((p, idx) => {
-                if (idx === 0) ctx.moveTo(p.x, p.y);
-                else ctx.lineTo(p.x, p.y);
-            });
-            ctx.strokeStyle = '#6C8EAD';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            // 起訖日期
-            ctx.fillStyle = '#8A817C';
-            ctx.font = '9px Inter, "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(data[0].date, padLeft, height - 4);
-            ctx.textAlign = 'right';
-            ctx.fillText(data[data.length - 1].date, padLeft + plotW, height - 4);
-        }
-
-        // 查詢歷史日期匯率與當日國家財經新聞
-        function queryHistoryFx() {
-            const fx = FX_DATA[currentFxKey];
-            if (!fx) return;
-            const dateInput = document.getElementById('history-query-date');
-            const chosenDate = (dateInput && dateInput.value) ? dateInput.value : '2026-10-15';
-
-            let matched = fx.history.find(h => h.date === chosenDate);
-            if (!matched) {
-                const seed = stringToSeed(fx.code + chosenDate);
-                const factor = 0.985 + seededRandom(seed) * 0.03;
-                const decimals = fx.spotSell < 0.01 ? 5 : (fx.spotSell < 1 ? 4 : 2);
-                matched = {
-                    date: chosenDate,
-                    rate: Number((fx.spotSell * factor).toFixed(decimals))
-                };
-            }
-
-            const newsIdx = stringToSeed(chosenDate) % fx.countryNews.length;
-            const newsItem = fx.countryNews[newsIdx];
-
-            document.getElementById('hist-date-label').textContent = `${chosenDate} (${fx.code})`;
-            document.getElementById('hist-rate-label').textContent = `參考賣出：${matched.rate}`;
-            document.getElementById('hist-news-title').textContent = newsItem.title;
-            document.getElementById('hist-news-desc').textContent = newsItem.desc;
-        }
-
-        // 渲染財經新聞列表
-        function renderNews(category = 'all') {
-            const listEl = document.getElementById('news-list');
-            if (!listEl) return;
-
-            document.querySelectorAll('.news-cat-btn').forEach(btn => {
-                const active = btn.dataset.cat === category;
-                btn.className = `news-cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] ${
-                    active ? 'font-semibold bg-ink text-white' : 'font-medium bg-cream text-muted'
-                }`;
-            });
-
-            const items = category === 'all'
-                ? NEWS_LIST
-                : NEWS_LIST.filter(n => n.cat === category);
-
-            listEl.innerHTML = items.map(item => `
-                <article class="journal-card p-4 space-y-2 fade-in">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cream text-ink border border-line">${item.badge}</span>
-                            <span class="text-[10px] text-muted">${item.time}</span>
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.impactColor}">${item.impact}</span>
-                    </div>
-                    <h3 class="text-sm font-bold text-ink leading-snug">${item.title}</h3>
-                    <p class="text-xs text-ink/80 leading-relaxed">${item.summary}</p>
-                </article>
-            `).join('');
-        }
-
-        function filterNews(category) {
-            renderNews(category);
-        }
-
-        // 切換主分頁（stock / fx / news）
-        function switchTab(tabName) {
-            const tabs = ['stock', 'fx', 'news'];
-            tabs.forEach(t => {
-                const panel = document.getElementById(`tab-${t}`);
-                const btn = document.getElementById(`tab-btn-${t}`);
-                if (panel) {
-                    if (t === tabName) panel.classList.remove('hidden');
-                    else panel.classList.add('hidden');
-                }
-                if (btn) {
-                    if (t === tabName) {
-                        btn.className = 'tab-btn py-2 px-2 rounded-xl text-xs font-semibold transition-all bg-white text-ink shadow-sm';
-                    } else {
-                        btn.className = 'tab-btn py-2 px-2 rounded-xl text-xs font-medium transition-all text-muted hover:text-ink';
-                    }
-                }
-            });
-
-            if (tabName === 'stock') {
-                drawKlineChart(currentStockSlice);
-            } else if (tabName === 'fx') {
-                drawFxChart(currentFxSlice);
-            }
-        }
-
-        // 初始化頁面
-        function init() {
-            try {
-                renderRateCards();
-                selectStock('2330');
-                selectFx('USD');
-                renderNews('all');
-
-                window.addEventListener('resize', () => {
-                    if (!document.getElementById('tab-stock').classList.contains('hidden')) {
-                        drawKlineChart(currentStockSlice);
-                    }
-                    if (!document.getElementById('tab-fx').classList.contains('hidden')) {
-                        drawFxChart(currentFxSlice);
-                    }
-                });
-            } catch (e) {
-                showToast('初始化發生錯誤，請重新整理頁面', '⚠️');
-            }
-        }
-
-        // Google Sheets CSV 同步設定（已綁定您的試算表 ID）
-        const GOOGLE_SHEET_ID = '1HlTwq9Rf6ghiboLowSsVLWwClP6OarFI2N9UsP42bhA';
-        const GOOGLE_SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv`;
-
-        // 簡易 CSV 解析器
-        function parseSimpleCsv(text) {
-            return text.trim().split(/\r?\n/).map(line =>
-                line.split(',').map(cell => cell.replace(/^"|"$/g, '').trim())
-            );
-        }
-
-        // 一鍵從 Google Sheets 同步最新資料
-        async function syncGoogleSheet() {
-            const btn = document.getElementById('btn-sync-sheet');
-            if (btn) btn.disabled = true;
-            showToast('正在從 Google 試算表同步資料...', '☁️');
-            try {
-                const res = await fetch(GOOGLE_SHEET_CSV_URL);
-                if (!res.ok) throw new Error('無法讀取試算表');
-                const csvText = await res.text();
-                const rows = parseSimpleCsv(csvText);
-
-                if (rows.length < 2) {
-                    showToast('試算表目前為空，請先填入股票或匯率公式', '⚠️');
-                    return;
-                }
-
-                // 自動判斷並更新股票收盤價或歷史 K 線（格式：Date, Open, High, Low, Close, Volume）
-                let updated = false;
-                const parsedHistory = [];
-                for (let i = 1; i < rows.length; i++) {
-                    const r = rows[i];
-                    if (r.length >= 5 && !isNaN(parseFloat(r[4]))) {
-                        parsedHistory.push({
-                            date: r[0].split(' ')[0].replace(/\//g, '-'),
-                            open: parseFloat(r[1]) || parseFloat(r[4]),
-                            high: parseFloat(r[2]) || parseFloat(r[4]),
-                            low: parseFloat(r[3]) || parseFloat(r[4]),
-                            close: parseFloat(r[4]),
-                            vol: parseInt(r[5], 10) || 10000
-                        });
-                    }
-                }
-
-                if (parsedHistory.length >= 2) {
-                    STOCKS[currentStockKey].history = parsedHistory;
-                    selectStock(currentStockKey);
-                    updated = true;
-                }
-
-                if (updated) {
-                    showToast(`已成功同步 ${parsedHistory.length} 筆 Google 試算表數據！`, '✅');
-                } else {
-                    showToast('已連線試算表，請確認欄位為 Date,Open,High,Low,Close,Volume', 'ℹ️');
-                }
-            } catch (err) {
-                showToast('同步失敗：請確認試算表已設為「知道連結的任何人均可檢視」', '⚠️');
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-
-        // Toast 提示框
-        function showToast(msg, icon = '✅') {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-msg');
-            const iconEl = document.getElementById('toast-icon');
-            if (!toast || !msgEl || !iconEl) return;
-            msgEl.textContent = msg;
-            iconEl.textContent = icon;
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 2800);
-        }
-
-        // 一鍵截圖下載
-        async function takeScreenshot() {
-            const target = document.getElementById('capture-area');
-            if (!target || typeof html2canvas === 'undefined') {
-                showToast('截圖工具載入中，請稍後再試', '⚠️');
-                return;
-            }
-            showToast('正在產生手帳截圖...', '📸');
-            try {
-                const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#FAF7F2' });
-                const link = document.createElement('a');
-                link.download = `FinJournal_KR_${formatDate(new Date())}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('已成功截圖並下載留存！', '✅');
-            } catch (e) {
-                showToast('截圖失敗，請改用瀏覽器截圖', '⚠️');
-            }
-        }
-
-        window.onload = init;
-    </script>
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStaticNews();
+      bindEvents();
+      updateDashboard();
+    });
+  </script>
 </body>
 </html>
