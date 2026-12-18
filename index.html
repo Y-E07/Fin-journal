@@ -103,12 +103,6 @@
       color: var(--accent-sage);
     }
 
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
     .btn-screenshot {
       background: var(--accent-sage);
       color: #fff;
@@ -258,6 +252,13 @@
       border-top: 1px dashed var(--border-soft);
       font-size: 0.7rem;
       color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .import-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .btn-ghost {
@@ -265,11 +266,98 @@
       background: #fff;
       color: var(--accent-blue);
       border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-ghost.sage {
+      border-color: var(--accent-sage);
+      color: var(--accent-sage);
+    }
+
+    /* CSV 格式整理與自動化腳本面板 */
+    .csv-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #F4F7FA;
+      border: 1px dashed var(--accent-blue);
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+    .csv-panel.open { display: block; }
+
+    .script-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .script-tab {
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-muted);
+      border-radius: 999px;
       padding: 4px 10px;
       font-size: 0.68rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
+    }
+    .script-tab.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    .script-pane { display: none; }
+    .script-pane.active { display: block; }
+
+    .csv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 8px;
+      font-size: 0.68rem;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .csv-table th, .csv-table td {
+      border: 1px solid var(--border-soft);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .csv-table th {
+      background: var(--accent-blue-soft);
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    .csv-sample-box {
+      width: 100%;
+      min-height: 82px;
+      padding: 7px 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      resize: vertical;
+    }
+    .csv-sample-box.code-box {
+      min-height: 155px;
+    }
+
+    .csv-panel-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
     }
 
     .rate-hero {
@@ -420,7 +508,6 @@
       color: var(--ink-main);
     }
 
-    /* 折疊式判斷教學 */
     .accordion-header {
       width: 100%;
       background: none;
@@ -581,8 +668,140 @@
           </div>
 
           <div class="import-bar hide-on-shot">
-            <span>有真實台銀 CSV／JSON？</span>
-            <button type="button" class="btn-ghost" id="btnImportFile">📂 匯入歷史資料</button>
+            <span>真實台銀資料：</span>
+            <div class="import-actions">
+              <button type="button" class="btn-ghost" id="btnImportFile">📂 匯入歷史資料</button>
+              <button type="button" class="btn-ghost sage" id="btnToggleCsvSpec">📋 CSV 格式與腳本</button>
+            </div>
+          </div>
+
+          <!-- CSV 格式整理與內建腳本面板 -->
+          <div class="csv-panel hide-on-shot" id="csvSpecPanel">
+            <div class="script-tabs" role="tablist">
+              <button type="button" class="script-tab active" data-spane="pane-csv">CSV 整理</button>
+              <button type="button" class="script-tab" data-spane="pane-py">Python 腳本</button>
+              <button type="button" class="script-tab" data-spane="pane-gas">Apps Script</button>
+            </div>
+
+            <div class="script-pane active" id="pane-csv">
+              <div><strong>CSV 欄位規範（UTF-8，逗號分隔）</strong></div>
+              <table class="csv-table">
+                <thead>
+                  <tr><th>欄位</th><th>格式</th><th>說明</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>date</code></td><td>YYYY-MM-DD</td><td>牌告日期（如 2026-12-18）</td></tr>
+                  <tr><td><code>currency</code></td><td>3碼大寫</td><td>JPY/USD/KRW/EUR/GBP/AUD/CAD/CHF/HKD</td></tr>
+                  <tr><td><code>spotSell</code></td><td>數值</td><td>即期賣出價（必填）</td></tr>
+                  <tr><td><code>cashSell</code></td><td>數值</td><td>現金賣出價（選填）</td></tr>
+                </tbody>
+              </table>
+              <textarea class="csv-sample-box" id="csvEditorBox" aria-label="CSV 範例與貼上區">date,currency,spotSell,cashSell
+2026-12-16,JPY,0.2152,0.2175
+2026-12-17,JPY,0.2148,0.2171
+2026-12-18,JPY,0.2145,0.2166
+2026-12-18,USD,33.055,33.380</textarea>
+              <div class="csv-panel-btns">
+                <button type="button" class="btn-ghost sage" id="btnApplyCsvText">✅ 立即套用上方 CSV</button>
+                <button type="button" class="btn-ghost" id="btnDownloadCsvTpl">⬇ 下載 CSV 範本</button>
+                <button type="button" class="btn-ghost" id="btnCopyCsvTpl">📄 複製範本</button>
+              </div>
+            </div>
+
+            <div class="script-pane" id="pane-py">
+              <div><strong>Python 增量累積腳本（<code>update_bot_rates.py</code>）</strong></div>
+              <textarea class="csv-sample-box code-box" id="pyScriptBox" readonly>import csv, io, os, urllib.request
+from datetime import datetime, timedelta, timezone
+
+BOT_CSV_URL = "https://rate.bot.com.tw/xrt/flcsv/0/day"
+OUTPUT_CSV = "fx_history.csv"
+TARGETS = {"JPY", "USD", "KRW", "EUR", "GBP", "AUD", "CAD", "CHF", "HKD"}
+
+def parse_float(val):
+    s = (val or "").strip()
+    if not s or s == "-": return None
+    try: return float(s)
+    except ValueError: return None
+
+def main():
+    tw_date = (datetime.now(timezone(timedelta(hours=8)))).strftime("%Y-%m-%d")
+    records = {}
+    if os.path.exists(OUTPUT_CSV):
+        with open(OUTPUT_CSV, "r", encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                d, cur = (r.get("date") or "").strip(), (r.get("currency") or "").strip().upper()
+                spot, cash = parse_float(r.get("spotSell")), parse_float(r.get("cashSell"))
+                if d and cur in TARGETS and spot is not None:
+                    records[(d, cur)] = (spot, cash)
+    req = urllib.request.Request(BOT_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
+    raw = urllib.request.urlopen(req, timeout=20).read().decode("utf-8-sig")
+    reader = csv.reader(io.StringIO(raw))
+    next(reader, None)
+    for cols in reader:
+        if not cols: continue
+        cur = cols[0].strip().upper()
+        if cur not in TARGETS: continue
+        cash_sell = parse_float(cols[3]) if len(cols) &gt; 3 else None
+        spot_sell = parse_float(cols[13]) if len(cols) &gt; 13 else None
+        if spot_sell is None: spot_sell = cash_sell
+        if spot_sell is not None:
+            records[(tw_date, cur)] = (spot_sell, cash_sell)
+    with open(OUTPUT_CSV, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["date", "currency", "spotSell", "cashSell"])
+        for d, cur in sorted(records.keys()):
+            spot, cash = records[(d, cur)]
+            w.writerow([d, cur, spot, "" if cash is None else cash])
+    print("Updated:", OUTPUT_CSV)
+
+if __name__ == "__main__":
+    main()</textarea>
+              <div class="csv-panel-btns">
+                <button type="button" class="btn-ghost sage" id="btnDownloadPy">⬇ 下載 .py</button>
+                <button type="button" class="btn-ghost" id="btnCopyPy">📄 複製 Python</button>
+              </div>
+            </div>
+
+            <div class="script-pane" id="pane-gas">
+              <div><strong>Google Apps Script（<code>syncBotRatesToSheetAndCsv.gs</code>）</strong></div>
+              <textarea class="csv-sample-box code-box" id="gasScriptBox" readonly>const BOT_CSV_URL = 'https://rate.bot.com.tw/xrt/flcsv/0/day';
+const TARGETS = ['JPY', 'USD', 'KRW', 'EUR', 'GBP', 'AUD', 'CAD', 'CHF', 'HKD'];
+const SHEET_NAME = 'BOT_Rates_History';
+
+function syncBotRatesToSheetAndCsv() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+  const todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const resp = UrlFetchApp.fetch(BOT_CSV_URL, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+  const parsed = Utilities.parseCsv(resp.getContentText('UTF-8').replace(/^\uFEFF/, ''));
+  const map = new Map();
+  if (sheet.getLastRow() &gt; 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues().forEach(r =&gt; {
+      const d = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0] || '').trim();
+      const cur = String(r[1] || '').trim().toUpperCase();
+      if (d &amp;&amp; TARGETS.includes(cur)) map.set(`${d}|${cur}`, [d, cur, r[2], r[3] ?? '']);
+    });
+  }
+  for (let i = 1; i &lt; parsed.length; i++) {
+    const cols = parsed[i];
+    const cur = String((cols &amp;&amp; cols[0]) || '').trim().toUpperCase();
+    if (!TARGETS.includes(cur)) continue;
+    const cashSell = cols[3] &amp;&amp; cols[3] !== '-' ? Number(cols[3]) : '';
+    const spotSell = (cols[13] &amp;&amp; cols[13] !== '-') ? Number(cols[13]) : cashSell;
+    if (spotSell !== '') map.set(`${todayStr}|${cur}`, [todayStr, cur, spotSell, cashSell]);
+  }
+  const rows = Array.from(map.values()).sort((a, b) =&gt; a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0]));
+  sheet.clearContents();
+  sheet.appendRow(['date', 'currency', 'spotSell', 'cashSell']);
+  if (rows.length) sheet.getRange(2, 1, rows.length, 4).setValues(rows);
+  return ['date,currency,spotSell,cashSell', ...rows.map(r =&gt; r.join(','))].join('\n');
+}</textarea>
+              <div class="csv-panel-btns">
+                <button type="button" class="btn-ghost sage" id="btnDownloadGas">⬇ 下載 .gs</button>
+                <button type="button" class="btn-ghost" id="btnCopyGas">📄 複製 Apps Script</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -777,9 +996,61 @@
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
     }
-
     function getDecimals(cur) {
       return (cur === 'KRW' || cur === 'JPY') ? 4 : 2;
+    }
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    async function copyText(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(okMsg);
+      } catch (_) {
+        showToast('請手動選取文字框複製');
+      }
+    }
+
+    function parseCsvToRates(text) {
+      const parsed = {};
+      const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      lines.forEach((line, idx) => {
+        const cols = line.split(',').map(s => s.trim());
+        if (idx === 0 && /date/i.test(cols[0])) return;
+        if (cols.length < 3) return;
+        const date = cols[0];
+        const cur = cols[1].toUpperCase();
+        const spotSell = Number(cols[2]);
+        const cashSell = cols[3] !== undefined && cols[3] !== '' ? Number(cols[3]) : NaN;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CURRENCY_META[cur] || isNaN(spotSell)) return;
+        if (!parsed[cur]) parsed[cur] = [];
+        parsed[cur] = parsed[cur].filter(x => x.date !== date);
+        parsed[cur].push({ date, spotSell, cashSell: isNaN(cashSell) ? undefined : cashSell });
+      });
+      Object.keys(parsed).forEach(cur => {
+        parsed[cur].sort((a, b) => a.date.localeCompare(b.date));
+      });
+      return parsed;
+    }
+
+    function applyImportedData(parsed, label) {
+      if (!parsed || Object.keys(parsed).length === 0) {
+        showToast('未解析到有效資料，請檢查 CSV 格式');
+        return;
+      }
+      importedRates = parsed;
+      const badge = document.getElementById('dataBadge');
+      badge.textContent = '已匯入自訂真實資料';
+      badge.classList.add('live');
+      document.getElementById('updateStamp').textContent = `來源：${label}`;
+      updateDashboard();
+      showToast('已套用 CSV 歷史資料！');
     }
 
     function generateSeries(curCode, days) {
@@ -787,7 +1058,8 @@
         const arr = importedRates[curCode].slice(-days);
         return {
           labels: arr.map(x => x.date),
-          values: arr.map(x => Number(x.spotSell))
+          values: arr.map(x => Number(x.spotSell)),
+          cashMap: Object.fromEntries(arr.filter(x => typeof x.cashSell === 'number').map(x => [x.date, x.cashSell]))
         };
       }
       const meta = CURRENCY_META[curCode];
@@ -803,7 +1075,7 @@
         const wave = Math.sin((i / 28) + seedOffset) * 0.55 + Math.cos((i / 11) + seedOffset) * 0.3 + Math.sin(i / 65) * 0.25;
         values.push(Number((meta.base + wave * meta.amp).toFixed(dec)));
       }
-      return { labels, values };
+      return { labels, values, cashMap: {} };
     }
 
     function checkTargetStickers() {
@@ -843,13 +1115,14 @@
       const meta = CURRENCY_META[currentCur];
       const dec = getDecimals(currentCur);
       const queryDate = document.getElementById('queryDate').value;
-      const { labels, values } = generateSeries(currentCur, currentDays);
+      const { labels, values, cashMap } = generateSeries(currentCur, currentDays);
 
       let idx = labels.indexOf(queryDate);
       if (idx === -1) idx = values.length - 1;
 
+      const pickedDate = labels[idx];
       activeSpotSell = values[idx];
-      activeCashSell = activeSpotSell + meta.spreadCash;
+      activeCashSell = typeof cashMap[pickedDate] === 'number' ? cashMap[pickedDate] : (activeSpotSell + meta.spreadCash);
 
       const avg = values.reduce((a, b) => a + b, 0) / values.length;
       const min = Math.min(...values);
@@ -857,7 +1130,7 @@
       const diffPct = ((activeSpotSell - avg) / avg) * 100;
 
       document.getElementById('fxCardTitle').textContent = `${meta.name} (${currentCur}) 牌告參考`;
-      document.getElementById('fxDateBadge').textContent = labels[idx];
+      document.getElementById('fxDateBadge').textContent = pickedDate;
       document.getElementById('spotSellPrice').textContent = activeSpotSell.toFixed(dec);
       document.getElementById('cashBuy').textContent = (activeSpotSell - meta.spreadCash - meta.spreadSpot).toFixed(dec);
       document.getElementById('cashSell').textContent = activeCashSell.toFixed(dec);
@@ -888,7 +1161,7 @@
       }
 
       document.getElementById('analysisText').innerHTML =
-        `<strong>${meta.name}觀察筆記：</strong>${meta.advice}<br><span style="color:var(--ink-muted);font-size:0.73rem;">查詢日期 ${labels[idx]} 相對均價 (${avg.toFixed(dec)}) 位於${diffPct <= 0 ? '偏低甜區' : '偏高區間'}。</span>`;
+        `<strong>${meta.name}觀察筆記：</strong>${meta.advice}<br><span style="color:var(--ink-muted);font-size:0.73rem;">查詢日期 ${pickedDate} 相對均價 (${avg.toFixed(dec)}) 位於${diffPct <= 0 ? '偏低甜區' : '偏高區間'}。</span>`;
 
       document.getElementById('outlookText').innerHTML =
         `<strong>🔮 預期未來走勢（${meta.outlookTrend}）：</strong><br>${meta.outlookText}` +
@@ -923,7 +1196,7 @@
                 backgroundColor: 'rgba(94, 147, 135, 0.14)',
                 borderWidth: 2,
                 fill: true,
-                pointRadius: 0,
+                pointRadius: values.length <= 10 ? 3 : 0,
                 tension: 0.22
               },
               {
@@ -966,7 +1239,50 @@
       `).join('');
     }
 
-    // 匯入 JSON 或 CSV 歷史資料（格式：JSON 物件 { JPY: [{date, spotSell}] } 或 CSV: date,currency,spotSell）
+    document.getElementById('btnToggleCsvSpec').addEventListener('click', () => {
+      document.getElementById('csvSpecPanel').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.script-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.script-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.script-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.spane).classList.add('active');
+      });
+    });
+
+    document.getElementById('btnApplyCsvText').addEventListener('click', () => {
+      applyImportedData(parseCsvToRates(document.getElementById('csvEditorBox').value), 'CSV 貼上整理');
+    });
+
+    document.getElementById('btnDownloadCsvTpl').addEventListener('click', () => {
+      downloadFile('fx_history_template.csv', '\uFEFF' + document.getElementById('csvEditorBox').value, 'text/csv;charset=utf-8;');
+      showToast('已下載 CSV 範本');
+    });
+
+    document.getElementById('btnCopyCsvTpl').addEventListener('click', () => {
+      copyText(document.getElementById('csvEditorBox').value, '已複製 CSV 範本');
+    });
+
+    document.getElementById('btnDownloadPy').addEventListener('click', () => {
+      downloadFile('update_bot_rates.py', document.getElementById('pyScriptBox').value, 'text/x-python;charset=utf-8;');
+      showToast('已下載 Python 腳本');
+    });
+
+    document.getElementById('btnCopyPy').addEventListener('click', () => {
+      copyText(document.getElementById('pyScriptBox').value, '已複製 Python 腳本');
+    });
+
+    document.getElementById('btnDownloadGas').addEventListener('click', () => {
+      downloadFile('syncBotRatesToSheetAndCsv.gs', document.getElementById('gasScriptBox').value, 'text/plain;charset=utf-8;');
+      showToast('已下載 Apps Script');
+    });
+
+    document.getElementById('btnCopyGas').addEventListener('click', () => {
+      copyText(document.getElementById('gasScriptBox').value, '已複製 Apps Script');
+    });
+
     document.getElementById('btnImportFile').addEventListener('click', () => {
       document.getElementById('fileImportInput').click();
     });
@@ -978,31 +1294,10 @@
       reader.onload = () => {
         try {
           const text = String(reader.result || '').trim();
-          let parsed = {};
-          if (file.name.toLowerCase().endsWith('.json')) {
-            parsed = JSON.parse(text);
-          } else {
-            const lines = text.split(/\r?\n/).filter(Boolean);
-            lines.forEach((line, i) => {
-              const cols = line.split(',').map(s => s.trim());
-              if (i === 0 && isNaN(Number(cols[2]))) return;
-              if (cols.length >= 3 && CURRENCY_META[cols[1]]) {
-                if (!parsed[cols[1]]) parsed[cols[1]] = [];
-                parsed[cols[1]].push({ date: cols[0], spotSell: Number(cols[2]) });
-              }
-            });
-          }
-          if (Object.keys(parsed).length === 0) {
-            showToast('檔案格式不符，請確認欄位');
-            return;
-          }
-          importedRates = parsed;
-          const badge = document.getElementById('dataBadge');
-          badge.textContent = '已匯入自訂真實資料';
-          badge.classList.add('live');
-          document.getElementById('updateStamp').textContent = `來源：${file.name}`;
-          updateDashboard();
-          showToast('匯入成功！已更新圖表');
+          const parsed = file.name.toLowerCase().endsWith('.json')
+            ? JSON.parse(text)
+            : parseCsvToRates(text);
+          applyImportedData(parsed, file.name);
         } catch (_) {
           showToast('讀取失敗，請確認檔案編碼為 UTF-8');
         }
@@ -1010,7 +1305,6 @@
       reader.readAsText(file, 'utf-8');
     });
 
-    // 綁定 9 幣別切換
     document.querySelectorAll('#currencyGrid .cur-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#currencyGrid .cur-btn').forEach(c => c.classList.remove('active'));
@@ -1062,7 +1356,6 @@
       });
     });
 
-    // 截圖下載留存（截圖時自動隱藏操作按鈕與教學區塊）
     document.getElementById('btnScreenshot').addEventListener('click', async () => {
       if (typeof html2canvas === 'undefined') {
         showToast('截圖套件未載入，請改用手機內建截圖');
