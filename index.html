@@ -868,18 +868,42 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
       return '';
     }
+    function splitCsvLine(line) {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
     function parseNum(v) {
-      const s = String(v ?? '').trim();
-      if (!s || s === '-') return NaN;
+      const s = String(v ?? '').replace(/,/g, '').trim();
+      if (!s || s === '-' || s === 'N/A') return NaN;
       const n = Number(s);
       return Number.isFinite(n) ? n : NaN;
     }
 
     // 解析台銀 ExchangeRate CSV（A:日期, B:幣別, D:買入現金, E:即期買入, N:賣出現金, O:即期賣出）
     function parseBotExchangeRateCsv(text, targetMap = {}) {
-      const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       lines.forEach((line, idx) => {
-        const cols = line.split(',').map(s => s.trim());
+        const cols = splitCsvLine(line);
         if (cols.length < 15) return;
         const date = normalizeDate(cols[0]);
         const cur = String(cols[1] || '').toUpperCase();
@@ -920,28 +944,29 @@
       const badge = document.getElementById('dataBadge');
       badge.textContent = '已匯入台銀 CSV';
       badge.classList.add('live');
-      document.getElementById('updateStamp').textContent = `來源：${label}`;
 
-      // 若目前幣別不在檔案中，自動跳到檔案內第一個幣別
+      const totalRows = currencies.reduce((sum, c) => sum + parsed[c].length, 0);
+      document.getElementById('updateStamp').textContent = `來源：${label}（${totalRows}筆）`;
+
       if (!parsed[currentCur]) {
         currentCur = currencies[0];
-        document.querySelectorAll('#currencyGrid .cur-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.cur === currentCur);
-        });
       }
+      document.querySelectorAll('#currencyGrid .cur-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cur === currentCur);
+      });
 
-      // 自動將查詢日期對齊該幣別最新一筆匯入日期
       const latestArr = parsed[currentCur];
       if (latestArr && latestArr.length > 0) {
+        const minDate = latestArr[0].date;
         const latestDate = latestArr[latestArr.length - 1].date;
         const qInput = document.getElementById('queryDate');
+        qInput.min = minDate;
+        qInput.max = latestDate;
         qInput.value = latestDate;
-        if (latestDate > qInput.max) qInput.max = latestDate;
-        if (latestDate < qInput.min) qInput.min = latestDate;
       }
 
       updateDashboard();
-      showToast(`已匯入 ${currencies.join('、')} 資料！`);
+      showToast(`已匯入 ${currencies.join('、')}（${totalRows} 筆）！`);
     }
 
     function generateSeries(curCode, days) {
@@ -1159,6 +1184,10 @@
       const badge = document.getElementById('dataBadge');
       badge.textContent = '示範曲線（非即時牌告）';
       badge.classList.remove('live');
+      const qInput = document.getElementById('queryDate');
+      qInput.min = '2025-12-18';
+      qInput.max = '2026-12-18';
+      qInput.value = '2026-12-18';
       document.getElementById('updateStamp').textContent = '基準：2026-12-18';
       updateDashboard();
       showToast('已還原示範曲線');
