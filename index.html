@@ -278,7 +278,6 @@
       color: var(--accent-sage);
     }
 
-    /* CSV 格式整理與自動化腳本面板 */
     .csv-panel {
       display: none;
       margin-top: 10px;
@@ -291,44 +290,18 @@
     }
     .csv-panel.open { display: block; }
 
-    .script-tabs {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .script-tab {
-      border: 1px solid var(--border-soft);
-      background: #fff;
-      color: var(--ink-muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .script-tab.active {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    .script-pane { display: none; }
-    .script-pane.active { display: block; }
-
     .csv-table {
       width: 100%;
       border-collapse: collapse;
       margin: 6px 0 8px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       background: #fff;
       border-radius: 8px;
       overflow: hidden;
     }
     .csv-table th, .csv-table td {
       border: 1px solid var(--border-soft);
-      padding: 4px 6px;
+      padding: 4px 5px;
       text-align: left;
     }
     .csv-table th {
@@ -339,18 +312,15 @@
 
     .csv-sample-box {
       width: 100%;
-      min-height: 82px;
+      min-height: 78px;
       padding: 7px 8px;
       border: 1px solid var(--border-soft);
       border-radius: 8px;
       background: #fff;
       color: var(--ink-main);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       resize: vertical;
-    }
-    .csv-sample-box.code-box {
-      min-height: 155px;
     }
 
     .csv-panel-btns {
@@ -532,10 +502,7 @@
       color: var(--ink-main);
     }
     .accordion-body.open { display: block; }
-    .accordion-body ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
-    }
+    .accordion-body ul { margin: 6px 0 0; padding-left: 18px; }
     .accordion-body li { margin-bottom: 5px; }
 
     .news-item {
@@ -612,7 +579,7 @@
 </head>
 <body>
   <div class="toast" id="toast">已儲存手帳截圖！</div>
-  <input type="file" id="fileImportInput" accept=".json,.csv" style="display:none;" />
+  <input type="file" id="fileImportInput" accept=".json,.csv" multiple style="display:none;" />
 
   <div class="app-shell">
     <div id="capture-area">
@@ -668,139 +635,35 @@
           </div>
 
           <div class="import-bar hide-on-shot">
-            <span>真實台銀資料：</span>
+            <span>支援台銀 ExchangeRate CSV（可多檔合併）：</span>
             <div class="import-actions">
               <button type="button" class="btn-ghost" id="btnImportFile">📂 匯入歷史資料</button>
-              <button type="button" class="btn-ghost sage" id="btnToggleCsvSpec">📋 CSV 格式與腳本</button>
+              <button type="button" class="btn-ghost sage" id="btnToggleCsvSpec">📋 欄位對照</button>
             </div>
           </div>
 
-          <!-- CSV 格式整理與內建腳本面板 -->
           <div class="csv-panel hide-on-shot" id="csvSpecPanel">
-            <div class="script-tabs" role="tablist">
-              <button type="button" class="script-tab active" data-spane="pane-csv">CSV 整理</button>
-              <button type="button" class="script-tab" data-spane="pane-py">Python 腳本</button>
-              <button type="button" class="script-tab" data-spane="pane-gas">Apps Script</button>
-            </div>
-
-            <div class="script-pane active" id="pane-csv">
-              <div><strong>CSV 欄位規範（UTF-8，逗號分隔）</strong></div>
-              <table class="csv-table">
-                <thead>
-                  <tr><th>欄位</th><th>格式</th><th>說明</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td><code>date</code></td><td>YYYY-MM-DD</td><td>牌告日期（如 2026-12-18）</td></tr>
-                  <tr><td><code>currency</code></td><td>3碼大寫</td><td>JPY/USD/KRW/EUR/GBP/AUD/CAD/CHF/HKD</td></tr>
-                  <tr><td><code>spotSell</code></td><td>數值</td><td>即期賣出價（必填）</td></tr>
-                  <tr><td><code>cashSell</code></td><td>數值</td><td>現金賣出價（選填）</td></tr>
-                </tbody>
-              </table>
-              <textarea class="csv-sample-box" id="csvEditorBox" aria-label="CSV 範例與貼上區">date,currency,spotSell,cashSell
-2026-12-16,JPY,0.2152,0.2175
-2026-12-17,JPY,0.2148,0.2171
-2026-12-18,JPY,0.2145,0.2166
-2026-12-18,USD,33.055,33.380</textarea>
-              <div class="csv-panel-btns">
-                <button type="button" class="btn-ghost sage" id="btnApplyCsvText">✅ 立即套用上方 CSV</button>
-                <button type="button" class="btn-ghost" id="btnDownloadCsvTpl">⬇ 下載 CSV 範本</button>
-                <button type="button" class="btn-ghost" id="btnCopyCsvTpl">📄 複製範本</button>
-              </div>
-            </div>
-
-            <div class="script-pane" id="pane-py">
-              <div><strong>Python 增量累積腳本（<code>update_bot_rates.py</code>）</strong></div>
-              <textarea class="csv-sample-box code-box" id="pyScriptBox" readonly>import csv, io, os, urllib.request
-from datetime import datetime, timedelta, timezone
-
-BOT_CSV_URL = "https://rate.bot.com.tw/xrt/flcsv/0/day"
-OUTPUT_CSV = "fx_history.csv"
-TARGETS = {"JPY", "USD", "KRW", "EUR", "GBP", "AUD", "CAD", "CHF", "HKD"}
-
-def parse_float(val):
-    s = (val or "").strip()
-    if not s or s == "-": return None
-    try: return float(s)
-    except ValueError: return None
-
-def main():
-    tw_date = (datetime.now(timezone(timedelta(hours=8)))).strftime("%Y-%m-%d")
-    records = {}
-    if os.path.exists(OUTPUT_CSV):
-        with open(OUTPUT_CSV, "r", encoding="utf-8-sig", newline="") as f:
-            for r in csv.DictReader(f):
-                d, cur = (r.get("date") or "").strip(), (r.get("currency") or "").strip().upper()
-                spot, cash = parse_float(r.get("spotSell")), parse_float(r.get("cashSell"))
-                if d and cur in TARGETS and spot is not None:
-                    records[(d, cur)] = (spot, cash)
-    req = urllib.request.Request(BOT_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
-    raw = urllib.request.urlopen(req, timeout=20).read().decode("utf-8-sig")
-    reader = csv.reader(io.StringIO(raw))
-    next(reader, None)
-    for cols in reader:
-        if not cols: continue
-        cur = cols[0].strip().upper()
-        if cur not in TARGETS: continue
-        cash_sell = parse_float(cols[3]) if len(cols) &gt; 3 else None
-        spot_sell = parse_float(cols[13]) if len(cols) &gt; 13 else None
-        if spot_sell is None: spot_sell = cash_sell
-        if spot_sell is not None:
-            records[(tw_date, cur)] = (spot_sell, cash_sell)
-    with open(OUTPUT_CSV, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["date", "currency", "spotSell", "cashSell"])
-        for d, cur in sorted(records.keys()):
-            spot, cash = records[(d, cur)]
-            w.writerow([d, cur, spot, "" if cash is None else cash])
-    print("Updated:", OUTPUT_CSV)
-
-if __name__ == "__main__":
-    main()</textarea>
-              <div class="csv-panel-btns">
-                <button type="button" class="btn-ghost sage" id="btnDownloadPy">⬇ 下載 .py</button>
-                <button type="button" class="btn-ghost" id="btnCopyPy">📄 複製 Python</button>
-              </div>
-            </div>
-
-            <div class="script-pane" id="pane-gas">
-              <div><strong>Google Apps Script（<code>syncBotRatesToSheetAndCsv.gs</code>）</strong></div>
-              <textarea class="csv-sample-box code-box" id="gasScriptBox" readonly>const BOT_CSV_URL = 'https://rate.bot.com.tw/xrt/flcsv/0/day';
-const TARGETS = ['JPY', 'USD', 'KRW', 'EUR', 'GBP', 'AUD', 'CAD', 'CHF', 'HKD'];
-const SHEET_NAME = 'BOT_Rates_History';
-
-function syncBotRatesToSheetAndCsv() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-  const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
-  const todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-  const resp = UrlFetchApp.fetch(BOT_CSV_URL, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
-  const parsed = Utilities.parseCsv(resp.getContentText('UTF-8').replace(/^\uFEFF/, ''));
-  const map = new Map();
-  if (sheet.getLastRow() &gt; 1) {
-    sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues().forEach(r =&gt; {
-      const d = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0] || '').trim();
-      const cur = String(r[1] || '').trim().toUpperCase();
-      if (d &amp;&amp; TARGETS.includes(cur)) map.set(`${d}|${cur}`, [d, cur, r[2], r[3] ?? '']);
-    });
-  }
-  for (let i = 1; i &lt; parsed.length; i++) {
-    const cols = parsed[i];
-    const cur = String((cols &amp;&amp; cols[0]) || '').trim().toUpperCase();
-    if (!TARGETS.includes(cur)) continue;
-    const cashSell = cols[3] &amp;&amp; cols[3] !== '-' ? Number(cols[3]) : '';
-    const spotSell = (cols[13] &amp;&amp; cols[13] !== '-') ? Number(cols[13]) : cashSell;
-    if (spotSell !== '') map.set(`${todayStr}|${cur}`, [todayStr, cur, spotSell, cashSell]);
-  }
-  const rows = Array.from(map.values()).sort((a, b) =&gt; a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0]));
-  sheet.clearContents();
-  sheet.appendRow(['date', 'currency', 'spotSell', 'cashSell']);
-  if (rows.length) sheet.getRange(2, 1, rows.length, 4).setValues(rows);
-  return ['date,currency,spotSell,cashSell', ...rows.map(r =&gt; r.join(','))].join('\n');
-}</textarea>
-              <div class="csv-panel-btns">
-                <button type="button" class="btn-ghost sage" id="btnDownloadGas">⬇ 下載 .gs</button>
-                <button type="button" class="btn-ghost" id="btnCopyGas">📄 複製 Apps Script</button>
-              </div>
+            <div><strong>台銀 ExchangeRate 欄位對應（A/B/D/E/N/O 欄）</strong></div>
+            <table class="csv-table">
+              <thead>
+                <tr><th>欄位</th><th>說明</th><th>範例</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>A 欄 (index 0)</td><td>資料日期 (YYYYMMDD)</td><td>20261218</td></tr>
+                <tr><td>B 欄 (index 1)</td><td>幣別代碼</td><td>AUD</td></tr>
+                <tr><td>D 欄 (index 3)</td><td>買入現金 (cashBuy)</td><td>21.07</td></tr>
+                <tr><td>E 欄 (index 4)</td><td>即期買入 (spotBuy)</td><td>21.36</td></tr>
+                <tr><td>N 欄 (index 13)</td><td>賣出現金 (cashSell)</td><td>21.85</td></tr>
+                <tr><td>O 欄 (index 14)</td><td>即期賣出 (spotSell)</td><td>21.56</td></tr>
+              </tbody>
+            </table>
+            <textarea class="csv-sample-box" id="csvEditorBox" aria-label="台銀 ExchangeRate CSV 範例">資料日期,幣別,匯率,現金,即期,遠期10天,遠期30天,遠期60天,遠期90天,遠期120天,遠期150天,遠期180天,匯率,現金,即期,遠期10天,遠期30天,遠期60天,遠期90天,遠期120天,遠期150天,遠期180天
+20261218,AUD,本行買入,21.07,21.36,21.335,21.286,21.224,21.164,21.097,21.032,20.968,本行賣出,21.85,21.56,21.543,21.508,21.45,21.39,21.331,21.275,21.22
+20261217,AUD,本行買入,20.79,21.08,21.055,21.006,20.944,20.884,20.817,20.752,20.688,本行賣出,21.57,21.28,21.263,21.228,21.17,21.11,21.051,20.995,20.94</textarea>
+            <div class="csv-panel-btns">
+              <button type="button" class="btn-ghost sage" id="btnApplyCsvText">✅ 立即套用上方 CSV</button>
+              <button type="button" class="btn-ghost" id="btnDownloadCsvTpl">⬇ 下載範本</button>
+              <button type="button" class="btn-ghost" id="btnClearImported">↺ 還展示曲線</button>
             </div>
           </div>
         </div>
@@ -818,16 +681,16 @@ function syncBotRatesToSheetAndCsv() {
 
           <div class="rate-hero">
             <div>
-              <div style="font-size:0.68rem;color:var(--ink-muted);">即期賣出參考價</div>
+              <div style="font-size:0.68rem;color:var(--ink-muted);">即期賣出參考價（O欄）</div>
               <div class="rate-price" id="spotSellPrice">0.2145</div>
             </div>
             <div class="rate-diff diff-down" id="ratePosition">低於期間均價 0.0%</div>
           </div>
 
           <div class="rate-table">
-            <div class="rate-cell"><span>現金買入</span><strong id="cashBuy">-</strong></div>
-            <div class="rate-cell"><span>現金賣出</span><strong id="cashSell">-</strong></div>
-            <div class="rate-cell"><span>即期買入</span><strong id="spotBuy">-</strong></div>
+            <div class="rate-cell"><span>現金買入 (D)</span><strong id="cashBuy">-</strong></div>
+            <div class="rate-cell"><span>現金賣出 (N)</span><strong id="cashSell">-</strong></div>
+            <div class="rate-cell"><span>即期買入 (E)</span><strong id="spotBuy">-</strong></div>
             <div class="rate-cell"><span>期間高低</span><strong id="periodRange">-</strong></div>
           </div>
 
@@ -843,7 +706,7 @@ function syncBotRatesToSheetAndCsv() {
           </div>
         </div>
 
-        <!-- 雙向即時換算（支援現金／即期） -->
+        <!-- 雙向即時換算 -->
         <div class="card">
           <div class="card-title">
             <span>🧮 雙向即時換算</span>
@@ -866,7 +729,7 @@ function syncBotRatesToSheetAndCsv() {
           <div class="calc-note" id="calcNote">以即期賣出價試算（未含跨行／提領手續費）</div>
         </div>
 
-        <!-- 365天趨勢圖（含期間均價虛線） -->
+        <!-- 趨勢圖 -->
         <div class="card">
           <div class="card-title">
             <span>走勢曲線與均價虛線</span>
@@ -884,7 +747,7 @@ function syncBotRatesToSheetAndCsv() {
           <div class="outlook-box" id="outlookText">載入中...</div>
         </div>
 
-        <!-- 折疊式新手判斷教學（截圖時自動收合） -->
+        <!-- 折疊式新手判斷教學 -->
         <div class="card hide-on-shot">
           <button type="button" class="accordion-header" id="guideToggle">
             <span>📘 新手必看！匯率走勢與買賣判斷教學</span>
@@ -893,7 +756,7 @@ function syncBotRatesToSheetAndCsv() {
           <div class="accordion-body" id="guideBody">
             <ul>
               <li><strong>看「均價虛線」而非單日價格：</strong>圖表藍色虛線是所選期間的平均值。價格位於均線下方代表相對便宜，適合分批換匯。</li>
-              <li><strong>即期 vs 現金怎麼選：</strong>要領外幣紙鈔看「現金賣出」；網銀結匯、外幣帳戶定存或雙幣卡扣款看「即期賣出」，通常匯率較划算。</li>
+              <li><strong>即期 vs 現金怎麼選：</strong>要領外幣紙鈔看「現金賣出 (N欄)」；網銀結匯、外幣帳戶定存或雙幣卡扣款看「即期賣出 (O欄)」。</li>
               <li><strong>分批佈局比猜最低點穩：</strong>設定「買入甜區目標價」後，觸及時可分 2～3 次買進，避免把資金一次押在單一價位。</li>
               <li><strong>搭配新聞看趨勢：</strong>匯率受央行升降息、通膨數據（CPI）與貿易順差牽動，別只看技術面低點，也要確認是否有重大利率決議。</li>
             </ul>
@@ -948,7 +811,7 @@ function syncBotRatesToSheetAndCsv() {
       KRW: { name: '韓元', country: '韓國', base: 0.0242, amp: 0.0014, spreadCash: 0.0016, spreadSpot: 0.0005, defaultBuy: 0.0240, defaultSell: 0.0255, advice: '台銀韓元現金買賣價差較大，建議僅先換少量現金儲值交通卡，消費優先使用高回饋信用卡。', outlookTrend: '溫和回穩', outlookText: '隨半導體與科技出口循環回溫，若貿易順差持續擴大且外資回流韓股，韓元有望緩步走穩。', keyDriver: '半導體出口／外資流向' },
       EUR: { name: '歐元', country: '歐元區', base: 34.45, amp: 1.15, spreadCash: 0.45, spreadSpot: 0.20, defaultBuy: 34.00, defaultSell: 35.20, advice: '受歐洲央行降息預期牽動，旅遊或留學需求可鎖定近半年低檔區間預約即期結匯。', outlookTrend: '中性偏弱整理', outlookText: '受到製造業復甦力道與歐洲央行寬鬆速度影響；若經濟數據優於預期，有機會挑戰區間上緣。', keyDriver: 'ECB 政策／歐元區 PMI' },
       GBP: { name: '英鎊', country: '英國', base: 40.95, amp: 1.30, spreadCash: 0.55, spreadSpot: 0.22, defaultBuy: 40.20, defaultSell: 41.80, advice: '英鎊走勢相對強勁，建議觀察英國核心通膨與央行會議，避免在單日急漲時追高。', outlookTrend: '相對有撐', outlookText: '因服務業通膨與薪資具黏性，市場預期降息步調較審慎，短期利差優勢形成支撐。', keyDriver: '核心通膨／央行會議' },
-      AUD: { name: '澳幣', country: '澳洲', base: 20.85, amp: 0.90, spreadCash: 0.28, spreadSpot: 0.14, defaultBuy: 20.40, defaultSell: 21.50, advice: '屬商品景氣循環貨幣，波動度較大，適合在市場風險降溫、匯率拉回低檔時分批佈局。', outlookTrend: '隨原物料波動', outlookText: '與鐵礦砂等大宗商品及亞洲需求高度連動，若全球景氣溫和擴張，中線具反彈空間。', keyDriver: '原物料價格／亞洲需求' },
+      AUD: { name: '澳幣', country: '澳洲', base: 21.56, amp: 0.90, spreadCash: 0.29, spreadSpot: 0.20, defaultBuy: 21.10, defaultSell: 22.10, advice: '屬商品景氣循環貨幣，波動度較大，適合在市場風險降溫、匯率拉回低檔時分批佈局。', outlookTrend: '隨原物料波動', outlookText: '與鐵礦砂等大宗商品及亞洲需求高度連動，若全球景氣溫和擴張，中線具反彈空間。', keyDriver: '原物料價格／亞洲需求' },
       CAD: { name: '加幣', country: '加拿大', base: 23.25, amp: 0.85, spreadCash: 0.30, spreadSpot: 0.15, defaultBuy: 22.80, defaultSell: 23.90, advice: '與國際油價及美國經濟高度連動，投資型換匯可搭配原油區間同步觀察。', outlookTrend: '區間跟隨油價', outlookText: '受加拿大央行與聯準會利差牽動，若國際油價守穩高檔，有助緩衝降息帶來的匯價壓力。', keyDriver: '國際油價／美加利差' },
       CHF: { name: '瑞郎', country: '瑞士', base: 36.65, amp: 1.20, spreadCash: 0.48, spreadSpot: 0.22, defaultBuy: 36.00, defaultSell: 37.50, advice: '經典避險貨幣，在地緣風險升溫時往往逆勢走強，適合納入多幣別配置分散波動。', outlookTrend: '避險屬性支撐', outlookText: '只要全球不確定性仍存，下檔買盤通常穩固；若瑞士央行介入抑升則可能短線拉回。', keyDriver: '避險情緒／央行態度' },
       HKD: { name: '港幣', country: '香港', base: 4.24, amp: 0.12, spreadCash: 0.08, spreadSpot: 0.03, defaultBuy: 4.18, defaultSell: 4.32, advice: '採聯繫匯率與美元掛鉤，對台幣走勢幾乎與美金同步，可直接參考美元買賣點位。', outlookTrend: '緊跟美元走勢', outlookText: '波動幅度與美元高度一致，僅在港股資金大幅進出或季底拆息波動時短線貼水或溢價。', keyDriver: '美元指數／聯繫匯率' }
@@ -999,67 +862,96 @@ function syncBotRatesToSheetAndCsv() {
     function getDecimals(cur) {
       return (cur === 'KRW' || cur === 'JPY') ? 4 : 2;
     }
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+    function normalizeDate(raw) {
+      const s = String(raw || '').trim();
+      if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      return '';
     }
-    async function copyText(text, okMsg) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(okMsg);
-      } catch (_) {
-        showToast('請手動選取文字框複製');
-      }
+    function parseNum(v) {
+      const s = String(v ?? '').trim();
+      if (!s || s === '-') return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
     }
 
-    function parseCsvToRates(text) {
-      const parsed = {};
+    // 解析台銀 ExchangeRate CSV（A:日期, B:幣別, D:買入現金, E:即期買入, N:賣出現金, O:即期賣出）
+    function parseBotExchangeRateCsv(text, targetMap = {}) {
       const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       lines.forEach((line, idx) => {
         const cols = line.split(',').map(s => s.trim());
-        if (idx === 0 && /date/i.test(cols[0])) return;
-        if (cols.length < 3) return;
-        const date = cols[0];
-        const cur = cols[1].toUpperCase();
-        const spotSell = Number(cols[2]);
-        const cashSell = cols[3] !== undefined && cols[3] !== '' ? Number(cols[3]) : NaN;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CURRENCY_META[cur] || isNaN(spotSell)) return;
-        if (!parsed[cur]) parsed[cur] = [];
-        parsed[cur] = parsed[cur].filter(x => x.date !== date);
-        parsed[cur].push({ date, spotSell, cashSell: isNaN(cashSell) ? undefined : cashSell });
+        if (cols.length < 15) return;
+        const date = normalizeDate(cols[0]);
+        const cur = String(cols[1] || '').toUpperCase();
+        if (idx === 0 && !date) return;
+        if (!date || !CURRENCY_META[cur]) return;
+
+        const cashBuy = parseNum(cols[3]);
+        const spotBuy = parseNum(cols[4]);
+        const cashSell = parseNum(cols[13]);
+        const spotSell = parseNum(cols[14]);
+        const fallbackSpot = Number.isFinite(spotSell) ? spotSell : cashSell;
+        if (!Number.isFinite(fallbackSpot)) return;
+
+        if (!targetMap[cur]) targetMap[cur] = [];
+        targetMap[cur] = targetMap[cur].filter(item => item.date !== date);
+        targetMap[cur].push({
+          date,
+          spotSell: fallbackSpot,
+          cashSell: Number.isFinite(cashSell) ? cashSell : undefined,
+          cashBuy: Number.isFinite(cashBuy) ? cashBuy : undefined,
+          spotBuy: Number.isFinite(spotBuy) ? spotBuy : undefined
+        });
       });
-      Object.keys(parsed).forEach(cur => {
-        parsed[cur].sort((a, b) => a.date.localeCompare(b.date));
+
+      Object.keys(targetMap).forEach(cur => {
+        targetMap[cur].sort((a, b) => a.date.localeCompare(b.date));
       });
-      return parsed;
+      return targetMap;
     }
 
     function applyImportedData(parsed, label) {
-      if (!parsed || Object.keys(parsed).length === 0) {
-        showToast('未解析到有效資料，請檢查 CSV 格式');
+      const currencies = Object.keys(parsed || {});
+      if (currencies.length === 0) {
+        showToast('未解析到有效資料，請確認 D/E/N/O 欄');
         return;
       }
       importedRates = parsed;
       const badge = document.getElementById('dataBadge');
-      badge.textContent = '已匯入自訂真實資料';
+      badge.textContent = '已匯入台銀 CSV';
       badge.classList.add('live');
       document.getElementById('updateStamp').textContent = `來源：${label}`;
+
+      // 若目前幣別不在檔案中，自動跳到檔案內第一個幣別
+      if (!parsed[currentCur]) {
+        currentCur = currencies[0];
+        document.querySelectorAll('#currencyGrid .cur-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cur === currentCur);
+        });
+      }
+
+      // 自動將查詢日期對齊該幣別最新一筆匯入日期
+      const latestArr = parsed[currentCur];
+      if (latestArr && latestArr.length > 0) {
+        const latestDate = latestArr[latestArr.length - 1].date;
+        const qInput = document.getElementById('queryDate');
+        qInput.value = latestDate;
+        if (latestDate > qInput.max) qInput.max = latestDate;
+        if (latestDate < qInput.min) qInput.min = latestDate;
+      }
+
       updateDashboard();
-      showToast('已套用 CSV 歷史資料！');
+      showToast(`已匯入 ${currencies.join('、')} 資料！`);
     }
 
     function generateSeries(curCode, days) {
       if (importedRates && importedRates[curCode] && importedRates[curCode].length > 0) {
         const arr = importedRates[curCode].slice(-days);
+        const byDate = Object.fromEntries(arr.map(x => [x.date, x]));
         return {
           labels: arr.map(x => x.date),
           values: arr.map(x => Number(x.spotSell)),
-          cashMap: Object.fromEntries(arr.filter(x => typeof x.cashSell === 'number').map(x => [x.date, x.cashSell]))
+          byDate
         };
       }
       const meta = CURRENCY_META[curCode];
@@ -1075,7 +967,7 @@ function syncBotRatesToSheetAndCsv() {
         const wave = Math.sin((i / 28) + seedOffset) * 0.55 + Math.cos((i / 11) + seedOffset) * 0.3 + Math.sin(i / 65) * 0.25;
         values.push(Number((meta.base + wave * meta.amp).toFixed(dec)));
       }
-      return { labels, values, cashMap: {} };
+      return { labels, values, byDate: {} };
     }
 
     function checkTargetStickers() {
@@ -1115,14 +1007,17 @@ function syncBotRatesToSheetAndCsv() {
       const meta = CURRENCY_META[currentCur];
       const dec = getDecimals(currentCur);
       const queryDate = document.getElementById('queryDate').value;
-      const { labels, values, cashMap } = generateSeries(currentCur, currentDays);
+      const { labels, values, byDate } = generateSeries(currentCur, currentDays);
 
       let idx = labels.indexOf(queryDate);
       if (idx === -1) idx = values.length - 1;
 
       const pickedDate = labels[idx];
+      const row = byDate[pickedDate] || {};
       activeSpotSell = values[idx];
-      activeCashSell = typeof cashMap[pickedDate] === 'number' ? cashMap[pickedDate] : (activeSpotSell + meta.spreadCash);
+      const cashBuyVal = Number.isFinite(row.cashBuy) ? row.cashBuy : (activeSpotSell - meta.spreadCash - meta.spreadSpot);
+      const spotBuyVal = Number.isFinite(row.spotBuy) ? row.spotBuy : (activeSpotSell - meta.spreadSpot);
+      activeCashSell = Number.isFinite(row.cashSell) ? row.cashSell : (activeSpotSell + meta.spreadCash);
 
       const avg = values.reduce((a, b) => a + b, 0) / values.length;
       const min = Math.min(...values);
@@ -1132,9 +1027,9 @@ function syncBotRatesToSheetAndCsv() {
       document.getElementById('fxCardTitle').textContent = `${meta.name} (${currentCur}) 牌告參考`;
       document.getElementById('fxDateBadge').textContent = pickedDate;
       document.getElementById('spotSellPrice').textContent = activeSpotSell.toFixed(dec);
-      document.getElementById('cashBuy').textContent = (activeSpotSell - meta.spreadCash - meta.spreadSpot).toFixed(dec);
+      document.getElementById('cashBuy').textContent = cashBuyVal.toFixed(dec);
       document.getElementById('cashSell').textContent = activeCashSell.toFixed(dec);
-      document.getElementById('spotBuy').textContent = (activeSpotSell - meta.spreadSpot).toFixed(dec);
+      document.getElementById('spotBuy').textContent = spotBuyVal.toFixed(dec);
       document.getElementById('periodRange').textContent = `${min.toFixed(dec)} - ${max.toFixed(dec)}`;
       document.getElementById('chartDaysBadge').textContent = `${values.length}天`;
       document.getElementById('fxCalcLabel').textContent = `外幣 (${currentCur})`;
@@ -1148,8 +1043,8 @@ function syncBotRatesToSheetAndCsv() {
 
       document.getElementById('calcNote').textContent =
         calcMode === 'cash'
-          ? `以現金賣出 ${activeCashSell.toFixed(dec)} 試算（領現參考，未含手續費）`
-          : `以即期賣出 ${activeSpotSell.toFixed(dec)} 試算（網銀／雙幣卡參考）`;
+          ? `以現金賣出 (N欄) ${activeCashSell.toFixed(dec)} 試算（未含手續費）`
+          : `以即期賣出 (O欄) ${activeSpotSell.toFixed(dec)} 試算（網銀／雙幣卡參考）`;
 
       const posEl = document.getElementById('ratePosition');
       if (diffPct <= 0) {
@@ -1174,7 +1069,7 @@ function syncBotRatesToSheetAndCsv() {
       document.getElementById('dateNewsCountry').textContent = meta.country;
       document.getElementById('dateNewsList').innerHTML = (COUNTRY_NEWS_MAP[currentCur] || []).map(n => `
         <div class="news-item">
-          <div class="news-meta"><span>${queryDate}</span>｜<span>來源：${n.source}</span></div>
+          <div class="news-meta"><span>${pickedDate}</span>｜<span>來源：${n.source}</span></div>
           <div class="news-title">${n.title}</div>
           <p class="news-desc">${n.desc}</p>
         </div>
@@ -1190,13 +1085,13 @@ function syncBotRatesToSheetAndCsv() {
             labels: labels.map(l => l.slice(5)),
             datasets: [
               {
-                label: `${currentCur} 即期賣出`,
+                label: `${currentCur} 即期賣出 (O欄)`,
                 data: values,
                 borderColor: '#5E9387',
                 backgroundColor: 'rgba(94, 147, 135, 0.14)',
                 borderWidth: 2,
                 fill: true,
-                pointRadius: values.length <= 10 ? 3 : 0,
+                pointRadius: values.length <= 15 ? 3.5 : 0,
                 tension: 0.22
               },
               {
@@ -1243,66 +1138,73 @@ function syncBotRatesToSheetAndCsv() {
       document.getElementById('csvSpecPanel').classList.toggle('open');
     });
 
-    document.querySelectorAll('.script-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.script-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.script-pane').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.spane).classList.add('active');
-      });
-    });
-
     document.getElementById('btnApplyCsvText').addEventListener('click', () => {
-      applyImportedData(parseCsvToRates(document.getElementById('csvEditorBox').value), 'CSV 貼上整理');
+      const merged = parseBotExchangeRateCsv(document.getElementById('csvEditorBox').value, {});
+      applyImportedData(merged, '範例貼上');
     });
 
     document.getElementById('btnDownloadCsvTpl').addEventListener('click', () => {
-      downloadFile('fx_history_template.csv', '\uFEFF' + document.getElementById('csvEditorBox').value, 'text/csv;charset=utf-8;');
-      showToast('已下載 CSV 範本');
+      const blob = new Blob(['\uFEFF' + document.getElementById('csvEditorBox').value], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ExchangeRate_template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載台銀格式範本');
     });
 
-    document.getElementById('btnCopyCsvTpl').addEventListener('click', () => {
-      copyText(document.getElementById('csvEditorBox').value, '已複製 CSV 範本');
-    });
-
-    document.getElementById('btnDownloadPy').addEventListener('click', () => {
-      downloadFile('update_bot_rates.py', document.getElementById('pyScriptBox').value, 'text/x-python;charset=utf-8;');
-      showToast('已下載 Python 腳本');
-    });
-
-    document.getElementById('btnCopyPy').addEventListener('click', () => {
-      copyText(document.getElementById('pyScriptBox').value, '已複製 Python 腳本');
-    });
-
-    document.getElementById('btnDownloadGas').addEventListener('click', () => {
-      downloadFile('syncBotRatesToSheetAndCsv.gs', document.getElementById('gasScriptBox').value, 'text/plain;charset=utf-8;');
-      showToast('已下載 Apps Script');
-    });
-
-    document.getElementById('btnCopyGas').addEventListener('click', () => {
-      copyText(document.getElementById('gasScriptBox').value, '已複製 Apps Script');
+    document.getElementById('btnClearImported').addEventListener('click', () => {
+      importedRates = null;
+      const badge = document.getElementById('dataBadge');
+      badge.textContent = '示範曲線（非即時牌告）';
+      badge.classList.remove('live');
+      document.getElementById('updateStamp').textContent = '基準：2026-12-18';
+      updateDashboard();
+      showToast('已還原示範曲線');
     });
 
     document.getElementById('btnImportFile').addEventListener('click', () => {
       document.getElementById('fileImportInput').click();
     });
 
-    document.getElementById('fileImportInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    document.getElementById('fileImportInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const merged = importedRates ? JSON.parse(JSON.stringify(importedRates)) : {};
+      let okCount = 0;
+
+      for (const file of files) {
         try {
-          const text = String(reader.result || '').trim();
-          const parsed = file.name.toLowerCase().endsWith('.json')
-            ? JSON.parse(text)
-            : parseCsvToRates(text);
-          applyImportedData(parsed, file.name);
-        } catch (_) {
-          showToast('讀取失敗，請確認檔案編碼為 UTF-8');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
+          const text = await file.text();
+          const trimmed = text.trim();
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const obj = JSON.parse(trimmed);
+            Object.entries(obj || {}).forEach(([cur, list]) => {
+              if (!CURRENCY_META[cur] || !Array.isArray(list)) return;
+              merged[cur] = merged[cur] || [];
+              list.forEach(item => {
+                const date = normalizeDate(item.date);
+                if (!date) return;
+                merged[cur] = merged[cur].filter(x => x.date !== date);
+                merged[cur].push({ ...item, date });
+              });
+              merged[cur].sort((a, b) => a.date.localeCompare(b.date));
+            });
+          } else {
+            parseBotExchangeRateCsv(trimmed, merged);
+          }
+          okCount++;
+        } catch (_) {}
+      }
+
+      if (okCount === 0) {
+        showToast('讀取失敗，請確認檔案編碼為 UTF-8');
+        return;
+      }
+      const label = files.length === 1 ? files[0].name : `${files.length} 個 CSV 檔`;
+      applyImportedData(merged, label);
+      e.target.value = '';
     });
 
     document.querySelectorAll('#currencyGrid .cur-btn').forEach(btn => {
